@@ -465,32 +465,58 @@ public static class ModSettingsWindow
 		private ScrollViewStatus _scrollViewStatus = new();
 		public Listing_Standard Listing { get; } = new() { verticalSpacing = 4f };
 
+		/// <summary>FORKED: same row layout as the existing xenotypes tab</summary>
 		public override void DoWindowContents(Rect inRect)
 		{
+			const float rowHeight = 32f;
+
+			var makeButtonWidth = Math.Max(160f, Text.CalcSize(Strings.Translated.MakeYourOwn).x + 40f);
+			if (Widgets.ButtonText(new(inRect.x, inRect.y, makeButtonWidth, 30f), "+ " + Strings.Translated.MakeYourOwn))
+				Find.WindowStack.Add(new Dialog_CreateXenotype(HarmonyPatches.StartingPawnUtility.MAGIC_NUMBER, null));
+
+			inRect.yMin += 40f;
+
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
-			foreach (var customXenotype in ModifiableXenotypeDatabase.CustomXenotypes)
+			var buttonWidth = Math.Max(80f, Text.CalcSize(Strings.Translated.Edit).x + 24f);
+			const float deleteSize = rowHeight - 4f;
+
+			var customXenotypes = ModifiableXenotypeDatabase.CustomXenotypes
+				.Where(static pair => pair.Value is not ModifiableXenotype.Generated)
+				.OrderBy(static pair => pair.Key, StringComparer.OrdinalIgnoreCase)
+				.ToList();
+
+			foreach (var customXenotype in customXenotypes)
 			{
-				if (customXenotype.Value is ModifiableXenotype.Generated)
-					continue;
+				var rowRect = Listing.GetRect(rowHeight);
+				if (Mouse.IsOver(rowRect))
+					Widgets.DrawHighlight(rowRect);
 
-				var rect = Listing.GetRect(
-					Math.Max(Text.CalcHeight(customXenotype.Key, Listing.ColumnWidth * 0.5f), 30f)
-					+ Listing.verticalSpacing);
-				
-				Listing.curY -= rect.height;
-				if (Widgets.CloseButtonFor(rect))
-					OpenDeletionDialog(customXenotype.Value);
+				if (customXenotype.Value.CustomXenotype?.IconDef?.Icon is { } icon)
+				{
+					var color = GUI.color;
+					GUI.color = XenotypeDef.IconColor;
+					GUI.DrawTexture(new(rowRect.x, rowRect.y + 1f, rowHeight - 2f, rowHeight - 2f), icon);
+					GUI.color = color;
+				}
 
-				Listing.columnWidthInt -= Widgets.CloseButtonSize + (Widgets.CloseButtonMargin * 2f);
-				if (Listing.ButtonTextLabeled(customXenotype.Key.CapitalizeFirst(), Strings.Translated.Edit))
+				var deleteRect = new Rect(rowRect.xMax - deleteSize - 4f, rowRect.y + 2f, deleteSize, deleteSize);
+				var editRect = new Rect(deleteRect.x - 8f - buttonWidth, rowRect.y + 2f, buttonWidth, rowHeight - 4f);
+				var labelRect = new Rect(rowRect.x + rowHeight + 6f, rowRect.y,
+					editRect.x - 6f - (rowRect.x + rowHeight + 6f), rowHeight);
+
+				var anchor = Text.Anchor;
+				Text.Anchor = TextAnchor.MiddleLeft;
+				Widgets.Label(labelRect, customXenotype.Key.CapitalizeFirst().Truncate(labelRect.width));
+				Text.Anchor = anchor;
+
+				if (Widgets.ButtonText(editRect, Strings.Translated.Edit))
 					Find.WindowStack.Add((Dialog_CreateXenotype?)CreateXenotypeDialogFor(customXenotype));
-				
-				Listing.columnWidthInt += Widgets.CloseButtonSize + (Widgets.CloseButtonMargin * 2f);
-			}
 
-			if (Listing.ButtonTextLabeled(Strings.Translated.MakeYourOwn, "+"))
-				Find.WindowStack.Add(new Dialog_CreateXenotype(HarmonyPatches.StartingPawnUtility.MAGIC_NUMBER, null));
+				TooltipHandler.TipRegion(deleteRect, "Delete".Translate());
+				if (Widgets.ButtonText(deleteRect, "×"))
+					OpenDeletionDialog(customXenotype.Value);
+			}
 		}
 
 		public static void OpenDeletionDialog(ModifiableXenotype xenotype)
