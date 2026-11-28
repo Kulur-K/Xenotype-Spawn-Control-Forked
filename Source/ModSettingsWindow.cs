@@ -525,23 +525,6 @@ public static class ModSettingsWindow
 		private readonly ScrollViewStatus _scrollViewStatus = new();
 		private string _searchText = "";
 		private List<XenotypeDef>? _editableDefs;
-
-		private static Texture2D? _resetIcon;
-		private static bool _resetIconLoaded;
-
-		private static Texture2D? ResetIcon
-		{
-			get
-			{
-				if (!_resetIconLoaded)
-				{
-					_resetIconLoaded = true;
-					_resetIcon = ContentFinder<Texture2D>.Get("UI/Buttons/Dev/CurveReset", false);
-				}
-
-				return _resetIcon;
-			}
-		}
 		public Listing_Standard Listing { get; } = new() { verticalSpacing = 4f };
 
 		public override void DoWindowContents(Rect inRect)
@@ -625,11 +608,7 @@ public static class ModSettingsWindow
 					continue;
 
 				TooltipHandler.TipRegion(resetRect, Strings.Translated.ResetEdit);
-				var resetClicked = ResetIcon is { } icon
-					? Widgets.ButtonImage(resetRect, icon)
-					: Widgets.ButtonText(resetRect, "↺");
-
-				if (resetClicked)
+				if (Widgets.ButtonText(resetRect, "↺"))
 				{
 					Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
 						Strings.Translated.ConfirmResetEdit + "\n\n" + def.LabelCap,
