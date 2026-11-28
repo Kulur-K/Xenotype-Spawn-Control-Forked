@@ -525,12 +525,28 @@ public static class ModSettingsWindow
 		private readonly ScrollViewStatus _scrollViewStatus = new();
 		private string _searchText = "";
 		private List<XenotypeDef>? _editableDefs;
+
+		private static Texture2D? _resetIcon;
+		private static bool _resetIconLoaded;
+
+		private static Texture2D? ResetIcon
+		{
+			get
+			{
+				if (!_resetIconLoaded)
+				{
+					_resetIconLoaded = true;
+					_resetIcon = ContentFinder<Texture2D>.Get("UI/Buttons/Dev/CurveReset", false);
+				}
+
+				return _resetIcon;
+			}
+		}
 		public Listing_Standard Listing { get; } = new() { verticalSpacing = 4f };
 
 		public override void DoWindowContents(Rect inRect)
 		{
 			const float rowHeight = 32f;
-			const float buttonWidth = 110f;
 
 			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 24f), Strings.Translated.ExistingXenotypesHint);
 			inRect.yMin += 28f;
@@ -575,9 +591,16 @@ public static class ModSettingsWindow
 				GUI.DrawTexture(new(rowRect.x, rowRect.y + 1f, rowHeight - 2f, rowHeight - 2f), def.Icon);
 				GUI.color = color;
 
-				const int buttonCount = 3; // FORKED: fixed columns, the reset column stays empty for unedited xenotypes
+				// FORKED: fixed columns sized to the translated labels; the reset column stays empty for unedited rows
+				var buttonWidth = Math.Max(80f, Math.Max(Text.CalcSize(Strings.Translated.Genes).x,
+					Text.CalcSize(Strings.Translated.Description).x) + 24f);
+				const float resetSize = rowHeight - 4f;
+				var resetRect = new Rect(rowRect.xMax - resetSize - 4f, rowRect.y + 2f, resetSize, resetSize);
+				var descriptionRect = new Rect(resetRect.x - 8f - buttonWidth, rowRect.y + 2f, buttonWidth, rowHeight - 4f);
+				var genesButtonRect = descriptionRect with { x = descriptionRect.x - 4f - buttonWidth };
+
 				var labelRect = new Rect(rowRect.x + rowHeight + 6f, rowRect.y,
-					rowRect.width - rowHeight - 6f - ((buttonWidth + 4f) * 3), rowHeight);
+					genesButtonRect.x - 6f - (rowRect.x + rowHeight + 6f), rowHeight);
 
 				var label = $"{def.LabelCap} ({def.defName})";
 				if (edited)
@@ -589,27 +612,24 @@ public static class ModSettingsWindow
 				Text.Anchor = anchor;
 				TooltipHandler.TipRegion(labelRect, $"{def.LabelCap}\n{def.modContentPack?.Name ?? ""}\n\n{def.description}");
 
-				var buttonX = rowRect.xMax - ((buttonWidth + 4f) * buttonCount);
-				var genesButtonRect = new Rect(buttonX, rowRect.y + 2f, buttonWidth, rowHeight - 4f);
 				if (def == XenotypeDefOf.Baseliner)
 					TooltipHandler.TipRegion(genesButtonRect, Strings.Translated.BaselinerEditHint);
 
 				if (Widgets.ButtonText(genesButtonRect, Strings.Translated.Genes))
 					Find.WindowStack.Add(new Dialog_EditXenotypeDef(def));
 
-				buttonX += buttonWidth + 4f;
-				if (Widgets.ButtonText(new(buttonX, rowRect.y + 2f, buttonWidth, rowHeight - 4f),
-					Strings.Translated.Description))
-				{
+				if (Widgets.ButtonText(descriptionRect, Strings.Translated.Description))
 					Find.WindowStack.Add(new Dialog_EditXenotypeDescription(def));
-				}
 
 				if (!edited)
 					continue;
 
-				buttonX += buttonWidth + 4f;
-				if (Widgets.ButtonText(new(buttonX, rowRect.y + 2f, buttonWidth, rowHeight - 4f),
-					Strings.Translated.ResetEdit))
+				TooltipHandler.TipRegion(resetRect, Strings.Translated.ResetEdit);
+				var resetClicked = ResetIcon is { } icon
+					? Widgets.ButtonImage(resetRect, icon)
+					: Widgets.ButtonText(resetRect, "↺");
+
+				if (resetClicked)
 				{
 					Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
 						Strings.Translated.ConfirmResetEdit + "\n\n" + def.LabelCap,
