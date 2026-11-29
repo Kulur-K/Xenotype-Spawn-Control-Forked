@@ -10,7 +10,7 @@
 	<bs.xsc.INACTIVE>無効</bs.xsc.INACTIVE>
 	<bs.xsc.Edit>編集</bs.xsc.Edit>
 	<bs.xsc.Apply>適用</bs.xsc.Apply>
-	<bs.xsc.ConfirmResetXenotypeSpawnControl>Xenotype Spawn Control の設定をすべてリセットしますか？</bs.xsc.ConfirmResetXenotypeSpawnControl>
+	<bs.xsc.ConfirmResetXenotypeSpawnControl>Xenotype Spawn Control の設定をすべてリセットしますか?</bs.xsc.ConfirmResetXenotypeSpawnControl>
 	<bs.xsc.Templates>テンプレート</bs.xsc.Templates>
 	<bs.xsc.NoTemplateHint>テンプレートなし</bs.xsc.NoTemplateHint>
 	<bs.xsc.AllowArchiteXenotypes>アルカイト遺伝子を持つゼノタイプを許可</bs.xsc.AllowArchiteXenotypes>
@@ -26,7 +26,7 @@
 	<klr.xscf.Description>解説文</klr.xscf.Description>
 	<klr.xscf.Edited>編集済み</klr.xscf.Edited>
 	<klr.xscf.ResetEdit>元に戻す</klr.xscf.ResetEdit>
-	<klr.xscf.ConfirmResetEdit>このゼノタイプの編集をすべて消して,元に戻しますか？</klr.xscf.ConfirmResetEdit>
+	<klr.xscf.ConfirmResetEdit>このゼノタイプの編集をすべて消して,元に戻しますか?</klr.xscf.ConfirmResetEdit>
 	<klr.xscf.EditXenotypeHeader>ゼノタイプの編集</klr.xscf.EditXenotypeHeader>
 	<klr.xscf.EditDescriptionHeader>解説文の編集</klr.xscf.EditDescriptionHeader>
 	<klr.xscf.RestoreOriginal>元の文に戻す</klr.xscf.RestoreOriginal>
