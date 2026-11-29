@@ -263,7 +263,7 @@ public static class ModSettingsWindow
 			var xenotypeChances = XenotypeChanceDatabase<T>.For(_currentlySelectedDefName);
 
 			// FORKED: options stay visible below the scrolling list
-			const float footerHeight = (FOOTER_ROW_HEIGHT * 2f) + 14f;
+			const float footerHeight = (FOOTER_ROW_HEIGHT * 3f) + 18f;
 			var footerRect = outRect with { yMin = outRect.yMax - footerHeight, width = outRect.width - 20f };
 			outRect.yMax -= footerHeight;
 			DrawFooter(footerRect, xenotypeChances);
@@ -273,8 +273,6 @@ public static class ModSettingsWindow
 			
 			var listing = listingScope.Listing;
 
-			TemplateButtons(listing, xenotypeChances);
-			listing.Gap(6f);
 
 			// first show all INACTIVE xenotypes
 			foreach (var unloadedXenotypeKeyValuePair in xenotypeChances.UnloadedXenotypes.OrderBy(static unloaded
@@ -348,81 +346,75 @@ public static class ModSettingsWindow
 
 		private string? _selectedTemplate = XenotypeChanceDatabases.Templates.Keys.FirstOrDefault();
 		
-		private void TemplateButtons(Listing_Standard listing, XenotypeChances<T> xenotypeChances)
+		/// <summary>FORKED: one labeled row in the footer: template picker, apply, and save/manage</summary>
+		private void DrawTemplateRow(Rect row, XenotypeChances<T> xenotypeChances)
 		{
-			// TODO: use Widgets with listing.GetRect
-			var previousWidth = listing.ColumnWidth;
-			var previousX = listing.curX;
-			var previousY = listing.curY;
+			const float gap = 6f;
 
-			try
+			var templates = XenotypeChanceDatabases.Templates;
+			if (_selectedTemplate is null || !templates.ContainsKey(_selectedTemplate))
+				_selectedTemplate = templates.Keys.FirstOrDefault();
+
+			var label = Strings.Translated.Templates + ":";
+			var labelWidth = Text.CalcSize(label).x + gap;
+			var manageWidth = Math.Max(100f, Text.CalcSize(Strings.Translated.TemplateManage).x + 20f);
+			var applyWidth = Math.Max(70f, Text.CalcSize(Strings.Translated.Apply).x + 20f);
+
+			var anchor = Text.Anchor;
+			Text.Anchor = TextAnchor.MiddleLeft;
+			Widgets.Label(new(row.x, row.y, labelWidth, row.height), label);
+			Text.Anchor = anchor;
+
+			var manageRect = new Rect(row.xMax - manageWidth, row.y, manageWidth, row.height);
+			var x = row.x + labelWidth;
+
+			if (_selectedTemplate is null)
 			{
-				var templates = XenotypeChanceDatabases.Templates;
-				var templateNames = templates.Keys;
-				
-				listing.ColumnWidth /= 2f;
-				
-				listing.curX += listing.ColumnWidth / 2f;
-				
-				// quick access for last used template, or first, if none have been used before
-				if (_selectedTemplate is null || !templates.ContainsKey(_selectedTemplate))
-				{
-					_selectedTemplate = templateNames.FirstOrDefault();
-				}
+				var color = GUI.color;
+				GUI.color = Color.gray;
+				Text.Anchor = TextAnchor.MiddleLeft;
+				Widgets.Label(new(x, row.y, manageRect.x - gap - x, row.height), Strings.Translated.TemplateNone);
+				Text.Anchor = anchor;
+				GUI.color = color;
+			}
+			else
+			{
+				var applyRect = new Rect(manageRect.x - gap - applyWidth, row.y, applyWidth, row.height);
+				var selectRect = new Rect(x, row.y, applyRect.x - gap - x, row.height);
 
-				if (_selectedTemplate is null)
+				if (Widgets.ButtonText(selectRect, _selectedTemplate + " ▼"))
 				{
-					var widthBeforeLabel = listing.ColumnWidth;
-					listing.ColumnWidth += listing.ColumnWidth / 2f;
-					listing.ButtonText(Strings.Translated.NoTemplateHint);
-					listing.ColumnWidth = widthBeforeLabel;
-				}
-				else
-				{
-					if (listing.ButtonText(_selectedTemplate))
+					var templateOptions = new List<FloatMenuOption>();
+					foreach (var templateName in templates.Keys)
 					{
-						var templateOptions = new List<FloatMenuOption>();
-						
-						foreach (var templateName in templateNames)
-						{
-							var currentTemplateName = templateName;
-							templateOptions.Add(new(templateName, () => _selectedTemplate = currentTemplateName));
-						}
-						
-						Find.WindowStack.Add(new FloatMenu(templateOptions));
+						var currentTemplateName = templateName;
+						templateOptions.Add(new(templateName, () => _selectedTemplate = currentTemplateName));
 					}
 
-					listing.curY = previousY;
-					listing.curX += listing.ColumnWidth;
-					listing.ColumnWidth = previousWidth / 4f;
-					if (listing.ButtonText(Strings.Translated.Apply))
-						xenotypeChances.ApplyTemplate(templates[_selectedTemplate]);
+					Find.WindowStack.Add(new FloatMenu(templateOptions));
 				}
-			
-				// template menu
-				listing.curY = previousY;
-				listing.curX = previousX;
-				// listing.curY = listingTemplateY;
-				listing.ColumnWidth = previousWidth / 4f;
-			
-				if (listing.ButtonText(Strings.Translated.Edit))
-				{
-					var templateDialog = new Dialog_Templates<T>(xenotypeChances);
 
-					templateDialog.OnClosed = () =>
-					{
-						if (templateDialog.AppliedOrSavedTemplateName is not null)
-							_selectedTemplate = templateDialog.AppliedOrSavedTemplateName;
-					};
-				
-					Find.WindowStack.Add(templateDialog);
-				}
+				TooltipHandler.TipRegion(selectRect, Strings.Translated.TemplateSelectTooltip);
+
+				if (Widgets.ButtonText(applyRect, Strings.Translated.Apply))
+					xenotypeChances.ApplyTemplate(templates[_selectedTemplate]);
+
+				TooltipHandler.TipRegion(applyRect, Strings.Translated.TemplateApplyTooltip);
 			}
-			finally
+
+			if (Widgets.ButtonText(manageRect, Strings.Translated.TemplateManage))
 			{
-				listing.curX = previousX;
-				listing.ColumnWidth = previousWidth;
+				var templateDialog = new Dialog_Templates<T>(xenotypeChances);
+				templateDialog.OnClosed = () =>
+				{
+					if (templateDialog.AppliedOrSavedTemplateName is not null)
+						_selectedTemplate = templateDialog.AppliedOrSavedTemplateName;
+				};
+
+				Find.WindowStack.Add(templateDialog);
 			}
+
+			TooltipHandler.TipRegion(manageRect, Strings.Translated.TemplateManageTooltip);
 		}
 
 		private const float FOOTER_ROW_HEIGHT = 30f;
@@ -444,7 +436,10 @@ public static class ModSettingsWindow
 			Widgets.CheckboxLabeled(architeRect, Strings.Translated.AllowArchiteXenotypes, ref architeCheckboxResult);
 			xenotypeChances.AllowArchiteXenotypes = architeCheckboxResult;
 
-			var row = new Rect(rect.x, architeRect.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
+			var templateRow = new Rect(rect.x, architeRect.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
+			DrawTemplateRow(templateRow, xenotypeChances);
+
+			var row = new Rect(rect.x, templateRow.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
 			var onlyAbsolute = xenotypeChances.OnlyAbsoluteChancesAllowed;
 			var onlyWeighted = xenotypeChances.OnlyWeightedChancesAllowed;
 			var modeButtonCount = (onlyAbsolute ? 0 : 1) + (onlyWeighted ? 0 : 1);

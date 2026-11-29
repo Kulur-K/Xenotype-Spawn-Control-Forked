@@ -39,6 +39,11 @@ Only the changes are saved and the original data is kept, so ↺ always restores
 	<klr.xscf.BaselinerEditHint>Gene edits of Baseliner only apply to human baseliners. Custom xenotypes and other races keep the original genes.</klr.xscf.BaselinerEditHint>
 	<klr.xscf.TabGroupChances>Spawn chances</klr.xscf.TabGroupChances>
 	<klr.xscf.TabGroupEditing>Xenotype editing</klr.xscf.TabGroupEditing>
+	<klr.xscf.TemplateNone>None saved</klr.xscf.TemplateNone>
+	<klr.xscf.TemplateManage>Save / manage</klr.xscf.TemplateManage>
+	<klr.xscf.TemplateSelectTooltip>Choose the template to apply.</klr.xscf.TemplateSelectTooltip>
+	<klr.xscf.TemplateApplyTooltip>Overwrite the chances in this list with the chosen template.</klr.xscf.TemplateApplyTooltip>
+	<klr.xscf.TemplateManageTooltip>Save the current chances in this list as a template, or delete saved templates.</klr.xscf.TemplateManageTooltip>
 	<klr.xscf.RemainderFaction>Unset (per faction)</klr.xscf.RemainderFaction>
 	<klr.xscf.RemainderFactionAndMemes>Unset (per faction and memes)</klr.xscf.RemainderFactionAndMemes>
 	<klr.xscf.RemainderMemes>Unset (per memes)</klr.xscf.RemainderMemes>
