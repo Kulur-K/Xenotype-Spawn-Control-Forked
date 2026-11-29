@@ -278,10 +278,10 @@ public static class ModSettingsWindow
 
 			var xenotypeChances = XenotypeChanceDatabase<T>.For(_currentlySelectedDefName);
 
-			// FORKED: options stay visible below the scrolling list
+			// FORKED: options stay visible above the scrolling list
 			const float footerHeight = (FOOTER_ROW_HEIGHT * 3f) + 18f;
-			var footerRect = outRect with { yMin = outRect.yMax - footerHeight, width = outRect.width - 20f };
-			outRect.yMax -= footerHeight;
+			var footerRect = outRect with { yMax = outRect.y + footerHeight, width = outRect.width - 20f };
+			outRect.yMin += footerHeight;
 			DrawFooter(footerRect, xenotypeChances);
 
 			using var listingScope
@@ -444,11 +444,11 @@ public static class ModSettingsWindow
 
 			var color = GUI.color;
 			GUI.color = new(1f, 1f, 1f, 0.3f);
-			Widgets.DrawLineHorizontal(rect.x, rect.y + 2f, rect.width);
+			Widgets.DrawLineHorizontal(rect.x, rect.yMax - 6f, rect.width);
 			GUI.color = color;
 
 			// FORKED: order is templates, chance mode buttons, archite checkbox
-			var templateRow = new Rect(rect.x, rect.y + 8f, rect.width, FOOTER_ROW_HEIGHT);
+			var templateRow = new Rect(rect.x, rect.y, rect.width, FOOTER_ROW_HEIGHT);
 			DrawTemplateRow(templateRow, xenotypeChances);
 
 			var architeRect = new Rect(rect.x, templateRow.yMax + 4f + FOOTER_ROW_HEIGHT + 4f, rect.width,
