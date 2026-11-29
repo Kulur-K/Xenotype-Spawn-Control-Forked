@@ -141,6 +141,22 @@ public static class ModSettingsWindow
 		Text.Font = font;
 	}
 
+	/// <summary>FORKED: search box shared by the xenotype tabs, so both look the same</summary>
+	private static Rect DrawSearchBox(ref Rect inRect, ref string searchText)
+	{
+		var searchLabelWidth = Text.CalcSize(Strings.Translated.Search).x + 8f;
+		Widgets.Label(new Rect(inRect.x, inRect.y + 4f, searchLabelWidth, 24f), Strings.Translated.Search);
+		var fieldRect = new Rect(inRect.x + searchLabelWidth, inRect.y, 300f, 30f);
+		searchText = Widgets.TextField(fieldRect, searchText);
+		inRect.yMin += 36f;
+		return fieldRect;
+	}
+
+	private static bool MatchesSearch(string searchText, string? a, string? b = null)
+		=> searchText.Length == 0
+			|| (a ?? "").IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0
+			|| (b ?? "").IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0;
+
 	public abstract class Tab
 	{
 		public string Title { get; init; }
@@ -518,6 +534,7 @@ public static class ModSettingsWindow
 
 		private SortMode _sortMode = SortMode.Name;
 		private bool _onlyShown;
+		private string _searchText = "";
 		private bool _sortDescending;
 
 		private readonly Dictionary<string, (DateTime Created, DateTime Modified, string? Version)> _fileTimes = new();
@@ -694,9 +711,11 @@ public static class ModSettingsWindow
 
 			inRect.yMin += 40f;
 
-			var onlyShownRect = new Rect(inRect.x, inRect.y, Math.Min(320f, inRect.width), 24f);
-			Widgets.CheckboxLabeled(onlyShownRect, Strings.Translated.OnlyShownXenotypes, ref _onlyShown, placeCheckboxNearText: true);
-			inRect.yMin += 30f;
+			// same search box as the existing xenotypes tab, with the visibility filter next to it
+			var searchFieldRect = DrawSearchBox(ref inRect, ref _searchText);
+			var onlyShownWidth = Text.CalcSize(Strings.Translated.OnlyShownXenotypes).x + 40f;
+			Widgets.CheckboxLabeled(new(searchFieldRect.xMax + 20f, searchFieldRect.y + 3f, onlyShownWidth, 24f),
+				Strings.Translated.OnlyShownXenotypes, ref _onlyShown, placeCheckboxNearText: true);
 
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
@@ -717,7 +736,7 @@ public static class ModSettingsWindow
 			foreach (var customXenotype in customXenotypes)
 			{
 				var hidden = CustomXenotypeVisibility.IsHidden(customXenotype.Key);
-				if (hidden && _onlyShown)
+				if ((hidden && _onlyShown) || !MatchesSearch(_searchText, customXenotype.Key))
 					continue;
 
 				var fullRowRect = Listing.GetRect(rowHeight);
@@ -844,10 +863,7 @@ public static class ModSettingsWindow
 			Text.Font = GameFont.Small;
 			inRect.yMin += hintHeight + 6f;
 
-			var searchLabelWidth = Text.CalcSize(Strings.Translated.Search).x + 8f;
-			Widgets.Label(new Rect(inRect.x, inRect.y + 4f, searchLabelWidth, 24f), Strings.Translated.Search);
-			_searchText = Widgets.TextField(new(inRect.x + searchLabelWidth, inRect.y, 300f, 30f), _searchText);
-			inRect.yMin += 36f;
+			DrawSearchBox(ref inRect, ref _searchText);
 
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
@@ -856,12 +872,8 @@ public static class ModSettingsWindow
 
 			foreach (var def in _editableDefs)
 			{
-				if (_searchText.Length > 0
-					&& (def.label ?? "").IndexOf(_searchText, StringComparison.OrdinalIgnoreCase) < 0
-					&& def.defName.IndexOf(_searchText, StringComparison.OrdinalIgnoreCase) < 0)
-				{
+				if (!MatchesSearch(_searchText, def.label, def.defName))
 					continue;
-				}
 
 				var group = XenotypeGroups.HeaderFor(def);
 				if (group != currentGroup)
