@@ -431,13 +431,15 @@ public static class ModSettingsWindow
 			Widgets.DrawLineHorizontal(rect.x, rect.y + 2f, rect.width);
 			GUI.color = color;
 
-			var architeRect = new Rect(rect.x, rect.y + 8f, rect.width, FOOTER_ROW_HEIGHT);
+			// FORKED: order is templates, chance mode buttons, archite checkbox
+			var templateRow = new Rect(rect.x, rect.y + 8f, rect.width, FOOTER_ROW_HEIGHT);
+			DrawTemplateRow(templateRow, xenotypeChances);
+
+			var architeRect = new Rect(rect.x, templateRow.yMax + 4f + FOOTER_ROW_HEIGHT + 4f, rect.width,
+				FOOTER_ROW_HEIGHT);
 			var architeCheckboxResult = xenotypeChances.AllowArchiteXenotypes;
 			Widgets.CheckboxLabeled(architeRect, Strings.Translated.AllowArchiteXenotypes, ref architeCheckboxResult);
 			xenotypeChances.AllowArchiteXenotypes = architeCheckboxResult;
-
-			var templateRow = new Rect(rect.x, architeRect.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
-			DrawTemplateRow(templateRow, xenotypeChances);
 
 			var row = new Rect(rect.x, templateRow.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
 			var onlyAbsolute = xenotypeChances.OnlyAbsoluteChancesAllowed;
