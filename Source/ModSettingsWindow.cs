@@ -31,13 +31,13 @@ public static class ModSettingsWindow
 			Title = Strings.Translated.PawnKinds,
 			Defs = DefDatabase<PawnKindDef>.AllDefsListForReading.Where(static p => p.RaceProps is { Humanlike: true })
 		},
-		new EditorTab
-		{
-			Title = Strings.Translated.Editor
-		},
 		new ExistingXenotypesTab
 		{
 			Title = Strings.Translated.ExistingXenotypes
+		},
+		new EditorTab
+		{
+			Title = Strings.Translated.Editor
 		}
 	];
 
@@ -46,8 +46,9 @@ public static class ModSettingsWindow
 		if (Event.current.type == EventType.Layout)
 			return;
 		
+		// FORKED: reset all only resets spawn chances, so it is only shown on the chance tabs
 		var windowRect = Find.WindowStack.currentlyDrawnWindow.windowRect;
-		if (Widgets.ButtonText(
+		if (_currentTab is not (EditorTab or ExistingXenotypesTab) && Widgets.ButtonText(
 			new(windowRect.width - Window.CloseButSize.x - (Window.StandardMargin * 2f),
 				windowRect.height - Window.FooterRowHeight - Window.StandardMargin, Window.CloseButSize.x,
 				Window.CloseButSize.y),
@@ -57,10 +58,11 @@ public static class ModSettingsWindow
 				XenotypeChanceDatabases.ResetAll, destructive: true));
 		}
 
-		inRect.yMin += 30f;
+		// FORKED: room for the group captions above the tabs
+		inRect.yMin += 30f + TabGroupCaptionHeight;
 
 		Widgets.DrawMenuSection(inRect);
-		TabDrawer.DrawTabs(inRect, _tabList);
+		DrawTabGroups(inRect);
 
 		inRect = inRect.ContractedBy(20f);
 
@@ -92,9 +94,68 @@ public static class ModSettingsWindow
 		{
 			var tab = tabs[i];
 			if (tab.RequirementsMet)
-				_tabList.Add(new(tab, static () => ref _currentTab));
+				(tab is EditorTab or ExistingXenotypesTab ? _editTabList : _chanceTabList)
+					.Add(new(tab, static () => ref _currentTab));
 		}
 	}
+
+	private const float TabGroupCaptionHeight = 20f;
+	private const float TabGroupGap = 24f;
+	private const float TabHeight = 32f;
+
+	/// <summary>FORKED: spawn chance tabs and xenotype editing tabs as two groups, with a gap and a caption each</summary>
+	private static void DrawTabGroups(Rect rect)
+	{
+		var tabCount = _chanceTabList.Count + _editTabList.Count;
+		var tabWidth = Mathf.Min(200f, (rect.width - TabGroupGap) / tabCount);
+
+		var chanceWidth = tabWidth * _chanceTabList.Count;
+		DrawTabGroup(new(rect.x, rect.y, chanceWidth, rect.height), _chanceTabList, tabWidth,
+			Strings.Translated.TabGroupChances);
+
+		var editX = rect.x + chanceWidth + TabGroupGap;
+		DrawTabGroup(new(editX, rect.y, tabWidth * _editTabList.Count, rect.height), _editTabList, tabWidth,
+			Strings.Translated.TabGroupEditing);
+	}
+
+	private static void DrawTabGroup(Rect rect, List<TabRecord> tabs, float tabWidth, string caption)
+	{
+		if (tabs.Count == 0)
+			return;
+
+		TabDrawer.DrawTabs(rect, tabs, tabWidth);
+
+		var captionRect = new Rect(rect.x + 4f, rect.y - TabHeight - TabGroupCaptionHeight, rect.width - 8f,
+			TabGroupCaptionHeight);
+		var font = Text.Font;
+		var anchor = Text.Anchor;
+		var color = GUI.color;
+		Text.Font = GameFont.Tiny;
+		Text.Anchor = TextAnchor.LowerLeft;
+		GUI.color = XenotypeGroups.HeaderColor;
+		Widgets.Label(new(captionRect.x, captionRect.y, captionRect.width, captionRect.height - 3f), caption);
+		GUI.color = XenotypeGroups.LineColor;
+		Widgets.DrawLineHorizontal(captionRect.x, captionRect.yMax - 2f, captionRect.width);
+		GUI.color = color;
+		Text.Anchor = anchor;
+		Text.Font = font;
+	}
+
+	/// <summary>FORKED: search box shared by the xenotype tabs, so both look the same</summary>
+	private static Rect DrawSearchBox(ref Rect inRect, ref string searchText)
+	{
+		var searchLabelWidth = Text.CalcSize(Strings.Translated.Search).x + 8f;
+		Widgets.Label(new Rect(inRect.x, inRect.y + 4f, searchLabelWidth, 24f), Strings.Translated.Search);
+		var fieldRect = new Rect(inRect.x + searchLabelWidth, inRect.y, 300f, 30f);
+		searchText = Widgets.TextField(fieldRect, searchText);
+		inRect.yMin += 36f;
+		return fieldRect;
+	}
+
+	private static bool MatchesSearch(string searchText, string? a, string? b = null)
+		=> searchText.Length == 0
+			|| (a ?? "").IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0
+			|| (b ?? "").IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0;
 
 	public abstract class Tab
 	{
@@ -217,10 +278,10 @@ public static class ModSettingsWindow
 
 			var xenotypeChances = XenotypeChanceDatabase<T>.For(_currentlySelectedDefName);
 
-			// FORKED: options stay visible below the scrolling list
-			const float footerHeight = (FOOTER_ROW_HEIGHT * 2f) + 14f;
-			var footerRect = outRect with { yMin = outRect.yMax - footerHeight, width = outRect.width - 20f };
-			outRect.yMax -= footerHeight;
+			// FORKED: options stay visible above the scrolling list
+			const float footerHeight = (FOOTER_ROW_HEIGHT * 3f) + 18f;
+			var footerRect = outRect with { yMax = outRect.y + footerHeight, width = outRect.width - 20f };
+			outRect.yMin += footerHeight;
 			DrawFooter(footerRect, xenotypeChances);
 
 			using var listingScope
@@ -228,8 +289,6 @@ public static class ModSettingsWindow
 			
 			var listing = listingScope.Listing;
 
-			TemplateButtons(listing, xenotypeChances);
-			listing.Gap(6f);
 
 			// first show all INACTIVE xenotypes
 			foreach (var unloadedXenotypeKeyValuePair in xenotypeChances.UnloadedXenotypes.OrderBy(static unloaded
@@ -303,81 +362,75 @@ public static class ModSettingsWindow
 
 		private string? _selectedTemplate = XenotypeChanceDatabases.Templates.Keys.FirstOrDefault();
 		
-		private void TemplateButtons(Listing_Standard listing, XenotypeChances<T> xenotypeChances)
+		/// <summary>FORKED: one labeled row in the footer: template picker, apply, and save/manage</summary>
+		private void DrawTemplateRow(Rect row, XenotypeChances<T> xenotypeChances)
 		{
-			// TODO: use Widgets with listing.GetRect
-			var previousWidth = listing.ColumnWidth;
-			var previousX = listing.curX;
-			var previousY = listing.curY;
+			const float gap = 6f;
 
-			try
+			var templates = XenotypeChanceDatabases.Templates;
+			if (_selectedTemplate is null || !templates.ContainsKey(_selectedTemplate))
+				_selectedTemplate = templates.Keys.FirstOrDefault();
+
+			var label = Strings.Translated.Templates + ":";
+			var labelWidth = Text.CalcSize(label).x + gap;
+			var manageWidth = Math.Max(100f, Text.CalcSize(Strings.Translated.TemplateManage).x + 20f);
+			var applyWidth = Math.Max(70f, Text.CalcSize(Strings.Translated.Apply).x + 20f);
+
+			var anchor = Text.Anchor;
+			Text.Anchor = TextAnchor.MiddleLeft;
+			Widgets.Label(new(row.x, row.y, labelWidth, row.height), label);
+			Text.Anchor = anchor;
+
+			var manageRect = new Rect(row.xMax - manageWidth, row.y, manageWidth, row.height);
+			var x = row.x + labelWidth;
+
+			if (_selectedTemplate is null)
 			{
-				var templates = XenotypeChanceDatabases.Templates;
-				var templateNames = templates.Keys;
-				
-				listing.ColumnWidth /= 2f;
-				
-				listing.curX += listing.ColumnWidth / 2f;
-				
-				// quick access for last used template, or first, if none have been used before
-				if (_selectedTemplate is null || !templates.ContainsKey(_selectedTemplate))
-				{
-					_selectedTemplate = templateNames.FirstOrDefault();
-				}
+				var color = GUI.color;
+				GUI.color = Color.gray;
+				Text.Anchor = TextAnchor.MiddleLeft;
+				Widgets.Label(new(x, row.y, manageRect.x - gap - x, row.height), Strings.Translated.TemplateNone);
+				Text.Anchor = anchor;
+				GUI.color = color;
+			}
+			else
+			{
+				var applyRect = new Rect(manageRect.x - gap - applyWidth, row.y, applyWidth, row.height);
+				var selectRect = new Rect(x, row.y, applyRect.x - gap - x, row.height);
 
-				if (_selectedTemplate is null)
+				if (Widgets.ButtonText(selectRect, _selectedTemplate + " ▼"))
 				{
-					var widthBeforeLabel = listing.ColumnWidth;
-					listing.ColumnWidth += listing.ColumnWidth / 2f;
-					listing.ButtonText(Strings.Translated.NoTemplateHint);
-					listing.ColumnWidth = widthBeforeLabel;
-				}
-				else
-				{
-					if (listing.ButtonText(_selectedTemplate))
+					var templateOptions = new List<FloatMenuOption>();
+					foreach (var templateName in templates.Keys)
 					{
-						var templateOptions = new List<FloatMenuOption>();
-						
-						foreach (var templateName in templateNames)
-						{
-							var currentTemplateName = templateName;
-							templateOptions.Add(new(templateName, () => _selectedTemplate = currentTemplateName));
-						}
-						
-						Find.WindowStack.Add(new FloatMenu(templateOptions));
+						var currentTemplateName = templateName;
+						templateOptions.Add(new(templateName, () => _selectedTemplate = currentTemplateName));
 					}
 
-					listing.curY = previousY;
-					listing.curX += listing.ColumnWidth;
-					listing.ColumnWidth = previousWidth / 4f;
-					if (listing.ButtonText(Strings.Translated.Apply))
-						xenotypeChances.ApplyTemplate(templates[_selectedTemplate]);
+					Find.WindowStack.Add(new FloatMenu(templateOptions));
 				}
-			
-				// template menu
-				listing.curY = previousY;
-				listing.curX = previousX;
-				// listing.curY = listingTemplateY;
-				listing.ColumnWidth = previousWidth / 4f;
-			
-				if (listing.ButtonText(Strings.Translated.Edit))
-				{
-					var templateDialog = new Dialog_Templates<T>(xenotypeChances);
 
-					templateDialog.OnClosed = () =>
-					{
-						if (templateDialog.AppliedOrSavedTemplateName is not null)
-							_selectedTemplate = templateDialog.AppliedOrSavedTemplateName;
-					};
-				
-					Find.WindowStack.Add(templateDialog);
-				}
+				TooltipHandler.TipRegion(selectRect, Strings.Translated.TemplateSelectTooltip);
+
+				if (Widgets.ButtonText(applyRect, Strings.Translated.Apply))
+					xenotypeChances.ApplyTemplate(templates[_selectedTemplate]);
+
+				TooltipHandler.TipRegion(applyRect, Strings.Translated.TemplateApplyTooltip);
 			}
-			finally
+
+			if (Widgets.ButtonText(manageRect, Strings.Translated.TemplateManage))
 			{
-				listing.curX = previousX;
-				listing.ColumnWidth = previousWidth;
+				var templateDialog = new Dialog_Templates<T>(xenotypeChances);
+				templateDialog.OnClosed = () =>
+				{
+					if (templateDialog.AppliedOrSavedTemplateName is not null)
+						_selectedTemplate = templateDialog.AppliedOrSavedTemplateName;
+				};
+
+				Find.WindowStack.Add(templateDialog);
 			}
+
+			TooltipHandler.TipRegion(manageRect, Strings.Translated.TemplateManageTooltip);
 		}
 
 		private const float FOOTER_ROW_HEIGHT = 30f;
@@ -391,15 +444,20 @@ public static class ModSettingsWindow
 
 			var color = GUI.color;
 			GUI.color = new(1f, 1f, 1f, 0.3f);
-			Widgets.DrawLineHorizontal(rect.x, rect.y + 2f, rect.width);
+			Widgets.DrawLineHorizontal(rect.x, rect.yMax - 6f, rect.width);
 			GUI.color = color;
 
-			var architeRect = new Rect(rect.x, rect.y + 8f, rect.width, FOOTER_ROW_HEIGHT);
+			// FORKED: order is templates, chance mode buttons, archite checkbox
+			var templateRow = new Rect(rect.x, rect.y, rect.width, FOOTER_ROW_HEIGHT);
+			DrawTemplateRow(templateRow, xenotypeChances);
+
+			var architeRect = new Rect(rect.x, templateRow.yMax + 4f + FOOTER_ROW_HEIGHT + 4f, rect.width,
+				FOOTER_ROW_HEIGHT);
 			var architeCheckboxResult = xenotypeChances.AllowArchiteXenotypes;
 			Widgets.CheckboxLabeled(architeRect, Strings.Translated.AllowArchiteXenotypes, ref architeCheckboxResult);
 			xenotypeChances.AllowArchiteXenotypes = architeCheckboxResult;
 
-			var row = new Rect(rect.x, architeRect.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
+			var row = new Rect(rect.x, templateRow.yMax + 4f, rect.width, FOOTER_ROW_HEIGHT);
 			var onlyAbsolute = xenotypeChances.OnlyAbsoluteChancesAllowed;
 			var onlyWeighted = xenotypeChances.OnlyWeightedChancesAllowed;
 			var modeButtonCount = (onlyAbsolute ? 0 : 1) + (onlyWeighted ? 0 : 1);
@@ -476,6 +534,7 @@ public static class ModSettingsWindow
 
 		private SortMode _sortMode = SortMode.Name;
 		private bool _onlyShown;
+		private string _searchText = "";
 		private bool _sortDescending;
 
 		private readonly Dictionary<string, (DateTime Created, DateTime Modified, string? Version)> _fileTimes = new();
@@ -652,9 +711,11 @@ public static class ModSettingsWindow
 
 			inRect.yMin += 40f;
 
-			var onlyShownRect = new Rect(inRect.x, inRect.y, Math.Min(320f, inRect.width), 24f);
-			Widgets.CheckboxLabeled(onlyShownRect, Strings.Translated.OnlyShownXenotypes, ref _onlyShown, placeCheckboxNearText: true);
-			inRect.yMin += 30f;
+			// same search box as the existing xenotypes tab, with the visibility filter next to it
+			var searchFieldRect = DrawSearchBox(ref inRect, ref _searchText);
+			var onlyShownWidth = Text.CalcSize(Strings.Translated.OnlyShownXenotypes).x + 40f;
+			Widgets.CheckboxLabeled(new(searchFieldRect.xMax + 20f, searchFieldRect.y + 3f, onlyShownWidth, 24f),
+				Strings.Translated.OnlyShownXenotypes, ref _onlyShown, placeCheckboxNearText: true);
 
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
@@ -675,7 +736,7 @@ public static class ModSettingsWindow
 			foreach (var customXenotype in customXenotypes)
 			{
 				var hidden = CustomXenotypeVisibility.IsHidden(customXenotype.Key);
-				if (hidden && _onlyShown)
+				if ((hidden && _onlyShown) || !MatchesSearch(_searchText, customXenotype.Key))
 					continue;
 
 				var fullRowRect = Listing.GetRect(rowHeight);
@@ -796,13 +857,13 @@ public static class ModSettingsWindow
 		{
 			const float rowHeight = 32f;
 
-			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 24f), Strings.Translated.ExistingXenotypesHint);
-			inRect.yMin += 28f;
+			Text.Font = GameFont.Tiny;
+			var hintHeight = Text.CalcHeight(Strings.Translated.ExistingXenotypesHint, inRect.width);
+			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, hintHeight), Strings.Translated.ExistingXenotypesHint);
+			Text.Font = GameFont.Small;
+			inRect.yMin += hintHeight + 6f;
 
-			var searchLabelWidth = Text.CalcSize(Strings.Translated.Search).x + 8f;
-			Widgets.Label(new Rect(inRect.x, inRect.y + 4f, searchLabelWidth, 24f), Strings.Translated.Search);
-			_searchText = Widgets.TextField(new(inRect.x + searchLabelWidth, inRect.y, 300f, 30f), _searchText);
-			inRect.yMin += 36f;
+			DrawSearchBox(ref inRect, ref _searchText);
 
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
@@ -811,12 +872,8 @@ public static class ModSettingsWindow
 
 			foreach (var def in _editableDefs)
 			{
-				if (_searchText.Length > 0
-					&& (def.label ?? "").IndexOf(_searchText, StringComparison.OrdinalIgnoreCase) < 0
-					&& def.defName.IndexOf(_searchText, StringComparison.OrdinalIgnoreCase) < 0)
-				{
+				if (!MatchesSearch(_searchText, def.label, def.defName))
 					continue;
-				}
 
 				var group = XenotypeGroups.HeaderFor(def);
 				if (group != currentGroup)
@@ -884,7 +941,8 @@ public static class ModSettingsWindow
 	}
 
 	private static Tab _currentTab = Tabs.First();
-	private static readonly List<TabRecord> _tabList = [];
+	private static readonly List<TabRecord> _chanceTabList = [];
+	private static readonly List<TabRecord> _editTabList = [];
 
 	public class TabRecord : Verse.TabRecord
 	{

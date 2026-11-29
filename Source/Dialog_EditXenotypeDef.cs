@@ -100,7 +100,7 @@ public class Dialog_EditXenotypeDescription : Window
 		}
 
 		if (Widgets.ButtonText(new(inRect.xMax - buttonWidth, buttonY, buttonWidth, buttonHeight),
-			"Accept".Translate()))
+			Strings.Translated.Apply))
 		{
 			XenotypeDefEditDatabase.SetDescription(_def, _text);
 			Close();

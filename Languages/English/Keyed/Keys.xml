@@ -10,7 +10,7 @@
 	<bs.xsc.INACTIVE>INACTIVE</bs.xsc.INACTIVE>
 	<bs.xsc.Edit>Edit</bs.xsc.Edit>
 	<bs.xsc.Apply>Apply</bs.xsc.Apply>
-	<bs.xsc.ConfirmResetXenotypeSpawnControl>Really reset all Xenotype Spawn Control settings?</bs.xsc.ConfirmResetXenotypeSpawnControl>
+	<bs.xsc.ConfirmResetXenotypeSpawnControl>Really reset all spawn chance settings? Edits of existing xenotypes and custom xenotypes are not changed.</bs.xsc.ConfirmResetXenotypeSpawnControl>
 	<bs.xsc.Templates>Templates</bs.xsc.Templates>
 	<bs.xsc.NoTemplateHint>No Templates</bs.xsc.NoTemplateHint>
 	<bs.xsc.AllowArchiteXenotypes>Allow Archite Xenotypes</bs.xsc.AllowArchiteXenotypes>
@@ -21,7 +21,9 @@
 	<bs.xsc.IndividualAbsoluteModeToggleTooltip>Percent: the entered value is the spawn chance.\nWeight: the chance left over by percent entries is shared among weighted xenotypes by their weights.\nClick to switch.</bs.xsc.IndividualAbsoluteModeToggleTooltip>
 	<!-- FORKED -->
 	<klr.xscf.ExistingXenotypes>Existing xenotypes</klr.xscf.ExistingXenotypes>
-	<klr.xscf.ExistingXenotypesHint>Edits apply to all saves and only to pawns generated from now on. Existing pawns are not changed.</klr.xscf.ExistingXenotypesHint>
+	<klr.xscf.ExistingXenotypesHint>Change the name, genes and description of vanilla and mod xenotypes.
+Edits apply to all saves and only to pawns generated from now on. Existing pawns are not changed.
+Only the changes are saved and the original data is kept, so ↺ always restores the original. Removing this mod restores it as well.</klr.xscf.ExistingXenotypesHint>
 	<klr.xscf.Genes>Genes</klr.xscf.Genes>
 	<klr.xscf.Description>Description</klr.xscf.Description>
 	<klr.xscf.Edited>edited</klr.xscf.Edited>
@@ -35,6 +37,17 @@
 	<klr.xscf.GroupVanilla>Vanilla</klr.xscf.GroupVanilla>
 	<klr.xscf.GroupCustom>Custom xenotypes</klr.xscf.GroupCustom>
 	<klr.xscf.BaselinerEditHint>Gene edits of Baseliner only apply to human baseliners. Custom xenotypes and other races keep the original genes.</klr.xscf.BaselinerEditHint>
+	<klr.xscf.TabGroupChances>Spawn chances</klr.xscf.TabGroupChances>
+	<klr.xscf.TabGroupEditing>Xenotype editing</klr.xscf.TabGroupEditing>
+	<klr.xscf.TemplateNone>None saved</klr.xscf.TemplateNone>
+	<klr.xscf.TemplateManage>Save / manage</klr.xscf.TemplateManage>
+	<klr.xscf.TemplateSelectTooltip>Choose the template to apply.</klr.xscf.TemplateSelectTooltip>
+	<klr.xscf.TemplateApplyTooltip>Overwrite the chances in this list with the chosen template.</klr.xscf.TemplateApplyTooltip>
+	<klr.xscf.TemplateManageTooltip>Save the current chances in this list as a template, or delete saved templates.</klr.xscf.TemplateManageTooltip>
+	<klr.xscf.RemainderFaction>Unset (per faction)</klr.xscf.RemainderFaction>
+	<klr.xscf.RemainderFactionAndMemes>Unset (per faction and memes)</klr.xscf.RemainderFactionAndMemes>
+	<klr.xscf.RemainderMemes>Unset (per memes)</klr.xscf.RemainderMemes>
+	<klr.xscf.RemainderTooltip>The share this entry does not assign. It does not make pawns baseliners. The broader settings decide it instead, and only what nothing assigns becomes baseliner.</klr.xscf.RemainderTooltip>
 	<klr.xscf.ModeAbsolute>Percent</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>Weight</klr.xscf.ModeWeight>
 	<klr.xscf.SortBy>Sort:</klr.xscf.SortBy>
@@ -44,6 +57,6 @@
 	<klr.xscf.SortType>Type</klr.xscf.SortType>
 	<klr.xscf.Germline>Inheritable</klr.xscf.Germline>
 	<klr.xscf.Xenogerm>Not inheritable</klr.xscf.Xenogerm>
-	<klr.xscf.ShowInListsTooltip>Show in the faction, meme and pawnkind lists.\nUncheck drafts and old versions to hide them there. Xenotypes with a chance above 0% are always shown.</klr.xscf.ShowInListsTooltip>
+	<klr.xscf.ShowInListsTooltip>Show in the faction, meme and pawnkind lists.\nXenotypes with a chance above 0% are always shown.</klr.xscf.ShowInListsTooltip>
 	<klr.xscf.OnlyShownXenotypes>Only show checked xenotypes</klr.xscf.OnlyShownXenotypes>
 </LanguageData>

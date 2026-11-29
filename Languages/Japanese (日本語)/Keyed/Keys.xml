@@ -10,7 +10,7 @@
 	<bs.xsc.INACTIVE>無効</bs.xsc.INACTIVE>
 	<bs.xsc.Edit>編集</bs.xsc.Edit>
 	<bs.xsc.Apply>適用</bs.xsc.Apply>
-	<bs.xsc.ConfirmResetXenotypeSpawnControl>Xenotype Spawn Control の設定をすべてリセットしますか?</bs.xsc.ConfirmResetXenotypeSpawnControl>
+	<bs.xsc.ConfirmResetXenotypeSpawnControl>出現確率の設定をすべてリセットしますか?既存ゼノタイプの編集と自作ゼノタイプは変わりません.</bs.xsc.ConfirmResetXenotypeSpawnControl>
 	<bs.xsc.Templates>テンプレート</bs.xsc.Templates>
 	<bs.xsc.NoTemplateHint>テンプレートなし</bs.xsc.NoTemplateHint>
 	<bs.xsc.AllowArchiteXenotypes>アルカイト遺伝子を持つゼノタイプを許可</bs.xsc.AllowArchiteXenotypes>
@@ -21,7 +21,9 @@
 	<bs.xsc.IndividualAbsoluteModeToggleTooltip>割合: 入力した%がそのまま出現率になります.\n重み: 割合指定で使われなかった残りの%を,重み指定のゼノタイプ同士で重みの比に分けます.\nクリックで切り替え.</bs.xsc.IndividualAbsoluteModeToggleTooltip>
 	<!-- FORKED -->
 	<klr.xscf.ExistingXenotypes>既存ゼノタイプ</klr.xscf.ExistingXenotypes>
-	<klr.xscf.ExistingXenotypesHint>編集は全セーブ共通で,これから生成されるポーンにだけ反映されます.すでにいるポーンは変わりません.</klr.xscf.ExistingXenotypesHint>
+	<klr.xscf.ExistingXenotypesHint>バニラやMODのゼノタイプの名前,遺伝子,解説文を書き換えられます.
+編集は全セーブ共通で,これから生成されるポーンにだけ反映されます.すでにいるポーンは変わりません.
+元のデータはそのままで変更点だけを保存しているので,↺ボタンでいつでも元に戻せます.このMODを外した場合も元に戻ります.</klr.xscf.ExistingXenotypesHint>
 	<klr.xscf.Genes>遺伝子</klr.xscf.Genes>
 	<klr.xscf.Description>解説文</klr.xscf.Description>
 	<klr.xscf.Edited>編集済み</klr.xscf.Edited>
@@ -35,6 +37,17 @@
 	<klr.xscf.GroupVanilla>バニラ</klr.xscf.GroupVanilla>
 	<klr.xscf.GroupCustom>自作ゼノタイプ</klr.xscf.GroupCustom>
 	<klr.xscf.BaselinerEditHint>ベースライナーの遺伝子の編集は,人間のベースライナーにだけ反映されます.自作ゼノタイプや他の種族は元の遺伝子のままです.</klr.xscf.BaselinerEditHint>
+	<klr.xscf.TabGroupChances>出現確率</klr.xscf.TabGroupChances>
+	<klr.xscf.TabGroupEditing>ゼノタイプ編集</klr.xscf.TabGroupEditing>
+	<klr.xscf.TemplateNone>保存済みなし</klr.xscf.TemplateNone>
+	<klr.xscf.TemplateManage>保存・管理</klr.xscf.TemplateManage>
+	<klr.xscf.TemplateSelectTooltip>適用するテンプレートを選びます.</klr.xscf.TemplateSelectTooltip>
+	<klr.xscf.TemplateApplyTooltip>選んだテンプレートの確率配分で,この欄の設定を上書きします.</klr.xscf.TemplateApplyTooltip>
+	<klr.xscf.TemplateManageTooltip>この欄の今の確率配分をテンプレートとして保存したり,保存済みのテンプレートを削除したりします.</klr.xscf.TemplateManageTooltip>
+	<klr.xscf.RemainderFaction>指定なし (派閥準拠)</klr.xscf.RemainderFaction>
+	<klr.xscf.RemainderFactionAndMemes>指定なし (派閥・ミーム準拠)</klr.xscf.RemainderFactionAndMemes>
+	<klr.xscf.RemainderMemes>指定なし (ミーム準拠)</klr.xscf.RemainderMemes>
+	<klr.xscf.RemainderTooltip>この欄で指定していない割合です.ベースライナーになるという意味ではありません.上位の設定がそのまま使われ,どこでも指定されていない分だけがベースライナーになります.</klr.xscf.RemainderTooltip>
 	<klr.xscf.ModeAbsolute>割合</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>重み</klr.xscf.ModeWeight>
 	<klr.xscf.SortBy>並び替え:</klr.xscf.SortBy>
@@ -44,6 +57,6 @@
 	<klr.xscf.SortType>種類</klr.xscf.SortType>
 	<klr.xscf.Germline>遺伝する</klr.xscf.Germline>
 	<klr.xscf.Xenogerm>遺伝しない</klr.xscf.Xenogerm>
-	<klr.xscf.ShowInListsTooltip>派閥・ミーム・ポーンの種類の一覧に表示します.\n試作や古いものはチェックを外すと,そこに出なくなります.出現率が0%より大きいものは常に表示されます.</klr.xscf.ShowInListsTooltip>
+	<klr.xscf.ShowInListsTooltip>派閥・ミーム・ポーンの種類の一覧に表示します.\n出現率が0%より大きいものは常に表示されます.</klr.xscf.ShowInListsTooltip>
 	<klr.xscf.OnlyShownXenotypes>チェックしたものだけ表示</klr.xscf.OnlyShownXenotypes>
 </LanguageData>
