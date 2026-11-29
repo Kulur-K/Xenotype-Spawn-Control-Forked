@@ -22,7 +22,6 @@ public static class Strings
 			// Vanilla Translated strings:
 			Factions,
 			Memes,
-			Hybrid,
 			Reset,
 			ResetAll,
 			
@@ -84,7 +83,8 @@ public static class Strings
 			Germline = "klr.xscf.Germline",
 			Xenogerm = "klr.xscf.Xenogerm",
 			ShowInListsTooltip = "klr.xscf.ShowInListsTooltip",
-			OnlyShownXenotypes = "klr.xscf.OnlyShownXenotypes";
+			OnlyShownXenotypes = "klr.xscf.OnlyShownXenotypes",
+			Hybrid = "klr.xscf.Hybrid";
 
 #pragma warning disable CS8618
 		static Translated() => TranslateAllFields(typeof(Translated));
