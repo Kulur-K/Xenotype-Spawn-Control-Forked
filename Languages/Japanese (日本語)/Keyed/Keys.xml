@@ -50,6 +50,6 @@
 	<klr.xscf.SortType>種類</klr.xscf.SortType>
 	<klr.xscf.Germline>遺伝する</klr.xscf.Germline>
 	<klr.xscf.Xenogerm>遺伝しない</klr.xscf.Xenogerm>
-	<klr.xscf.ShowInListsTooltip>派閥・ミーム・ポーンの種類の一覧に表示します.\n試作や古いものはチェックを外すと,そこに出なくなります.出現率が0%より大きいものは常に表示されます.</klr.xscf.ShowInListsTooltip>
+	<klr.xscf.ShowInListsTooltip>派閥・ミーム・ポーンの種類の一覧に表示します.\n出現率が0%より大きいものは常に表示されます.</klr.xscf.ShowInListsTooltip>
 	<klr.xscf.OnlyShownXenotypes>チェックしたものだけ表示</klr.xscf.OnlyShownXenotypes>
 </LanguageData>
