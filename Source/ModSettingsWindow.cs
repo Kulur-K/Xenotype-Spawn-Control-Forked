@@ -472,7 +472,7 @@ public static class ModSettingsWindow
 		private SortMode _sortMode = SortMode.Name;
 		private bool _sortDescending;
 
-		private readonly Dictionary<string, (DateTime Created, DateTime Modified)> _fileTimes = new();
+		private readonly Dictionary<string, (DateTime Created, DateTime Modified, string? Version)> _fileTimes = new();
 		private float _fileTimesReadAt = -999f;
 
 		private static readonly Color _dimTextColor = new(0.7f, 0.7f, 0.7f);
@@ -510,7 +510,7 @@ public static class ModSettingsWindow
 			return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
 		}
 
-		private (DateTime Created, DateTime Modified) FileTimes(string name)
+		private (DateTime Created, DateTime Modified, string? Version) FileTimes(string name)
 		{
 			if (Time.realtimeSinceStartup - _fileTimesReadAt > 2f)
 			{
@@ -518,26 +518,52 @@ public static class ModSettingsWindow
 				_fileTimesReadAt = Time.realtimeSinceStartup;
 			}
 
-			if (_fileTimes.TryGetValue(name, out var times))
-				return times;
+			if (_fileTimes.TryGetValue(name, out var info))
+				return info;
 
+			info = (DateTime.MinValue, DateTime.MinValue, null);
 			try
 			{
 				var path = GenFilePaths.AbsFilePathForXenotype(GenFile.SanitizedFileName(name));
-				times = File.Exists(path)
-					? (File.GetCreationTime(path), File.GetLastWriteTime(path))
-					: (DateTime.MinValue, DateTime.MinValue);
+				if (File.Exists(path))
+					info = (File.GetCreationTime(path), File.GetLastWriteTime(path), ReadGameVersion(path));
 			}
 			catch
 			{
-				times = (DateTime.MinValue, DateTime.MinValue);
+				// keep defaults
 			}
 
-			return _fileTimes[name] = times;
+			return _fileTimes[name] = info;
 		}
 
+		/// <summary>The game version from the file's meta header, like "1.7.5021"</summary>
+		private static string? ReadGameVersion(string path)
+		{
+			try
+			{
+				using var reader = System.Xml.XmlReader.Create(path);
+				if (!reader.ReadToFollowing("gameVersion"))
+					return null;
+
+				var version = reader.ReadElementContentAsString().Trim();
+				var spaceIndex = version.IndexOf(' ');
+				return spaceIndex > 0 ? version[..spaceIndex] : version;
+			}
+			catch
+			{
+				return null;
+			}
+		}
+
+		private static readonly Color _otherVersionColor = new(1f, 0.92f, 0.3f);
+
+		/// <summary>Same idea as the vanilla file list: other major.minor versions are highlighted</summary>
+		private static bool IsCurrentMinorVersion(string version)
+			=> version.StartsWith(VersionControl.CurrentMajor + "." + VersionControl.CurrentMinor + ".",
+				StringComparison.Ordinal);
+
 		private static string FormatDate(DateTime date)
-			=> date == DateTime.MinValue ? "-" : date.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture);
+			=> date == DateTime.MinValue ? "-" : date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
 		private void DrawSortButtons(Rect rect)
 		{
@@ -606,7 +632,11 @@ public static class ModSettingsWindow
 		/// <summary>FORKED: same row layout as the existing xenotypes tab, with type, creation date and sorting</summary>
 		public override void DoWindowContents(Rect inRect)
 		{
-			const float rowHeight = 32f;
+			var previousFont = Text.Font;
+			Text.Font = GameFont.Tiny;
+			// room for two lines of small text (date and version), at least as tall as the existing xenotypes rows
+			var rowHeight = Math.Max(32f, (Text.LineHeight * 2f) + 4f);
+			Text.Font = previousFont;
 
 			var makeButtonWidth = Math.Max(160f, Text.CalcSize(Strings.Translated.MakeYourOwn).x + 40f);
 			if (Widgets.ButtonText(new(inRect.x, inRect.y, makeButtonWidth, 30f), "+ " + Strings.Translated.MakeYourOwn))
@@ -619,8 +649,11 @@ public static class ModSettingsWindow
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
 			var buttonWidth = Math.Max(80f, Text.CalcSize(Strings.Translated.Edit).x + 24f);
-			const float deleteSize = rowHeight - 4f;
-			var dateWidth = Text.CalcSize("0000/00/00").x + 12f;
+			var deleteSize = Math.Min(rowHeight - 4f, 28f);
+			var font = Text.Font;
+			Text.Font = GameFont.Tiny;
+			var dateWidth = Text.CalcSize("0000-00-00 00:00").x + 12f;
+			Text.Font = font;
 			var typeWidth = Math.Max(Text.CalcSize(Strings.Translated.Germline).x,
 				Text.CalcSize(Strings.Translated.Xenogerm).x) + 12f;
 
@@ -644,8 +677,9 @@ public static class ModSettingsWindow
 					GUI.color = color;
 				}
 
-				var deleteRect = new Rect(rowRect.xMax - deleteSize - 4f, rowRect.y + 2f, deleteSize, deleteSize);
-				var editRect = new Rect(deleteRect.x - 8f - buttonWidth, rowRect.y + 2f, buttonWidth, rowHeight - 4f);
+				var deleteRect = new Rect(rowRect.xMax - deleteSize - 4f, rowRect.center.y - (deleteSize / 2f), deleteSize,
+					deleteSize);
+				var editRect = new Rect(deleteRect.x - 8f - buttonWidth, rowRect.center.y - 14f, buttonWidth, 28f);
 				var dateRect = new Rect(editRect.x - 8f - dateWidth, rowRect.y, dateWidth, rowHeight);
 				var typeRect = new Rect(dateRect.x - typeWidth, rowRect.y, typeWidth, rowHeight);
 				var labelRect = new Rect(rowRect.x + rowHeight + 6f, rowRect.y,
@@ -664,10 +698,24 @@ public static class ModSettingsWindow
 					? Strings.Translated.Germline
 					: Strings.Translated.Xenogerm);
 
-				Text.Anchor = TextAnchor.MiddleRight;
-				Widgets.Label(dateRect, FormatDate(shownDate));
+				// date and version in small text, like the vanilla save and load list
 				GUI.color = textColor;
 				Text.Anchor = anchor;
+				Text.Font = GameFont.Tiny;
+				var lineHeight = Text.LineHeight;
+				var dateTop = rowRect.y + ((rowHeight - (lineHeight * 2f)) / 2f);
+
+				GUI.color = _dimTextColor;
+				Widgets.Label(new(dateRect.x, dateTop, dateRect.width, lineHeight), FormatDate(shownDate));
+
+				if (times.Version is { } version)
+				{
+					GUI.color = IsCurrentMinorVersion(version) ? _dimTextColor : _otherVersionColor;
+					Widgets.Label(new(dateRect.x, dateTop + lineHeight, dateRect.width, lineHeight), version);
+				}
+
+				GUI.color = textColor;
+				Text.Font = font;
 
 				TooltipHandler.TipRegion(dateRect, $"{Strings.Translated.SortCreated}: {FormatDate(times.Created)}\n{
 					Strings.Translated.SortModified}: {FormatDate(times.Modified)}");
@@ -676,7 +724,7 @@ public static class ModSettingsWindow
 					Find.WindowStack.Add((Dialog_CreateXenotype?)CreateXenotypeDialogFor(customXenotype));
 
 				TooltipHandler.TipRegion(deleteRect, "Delete".Translate());
-				if (Widgets.ButtonText(deleteRect, "×"))
+				if (Widgets.ButtonImage(deleteRect.ContractedBy(2f), TexButton.Delete, Color.white, GenUI.SubtleMouseoverColor))
 					OpenDeletionDialog(customXenotype.Value);
 			}
 		}
