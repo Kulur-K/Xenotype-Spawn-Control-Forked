@@ -35,9 +35,9 @@
 	<klr.xscf.GroupVanilla>バニラ</klr.xscf.GroupVanilla>
 	<klr.xscf.GroupCustom>自作ゼノタイプ</klr.xscf.GroupCustom>
 	<klr.xscf.BaselinerEditHint>ベースライナーの遺伝子の編集は,人間のベースライナーにだけ反映されます.自作ゼノタイプや他の種族は元の遺伝子のままです.</klr.xscf.BaselinerEditHint>
-	<klr.xscf.RemainderFaction>残り (派閥の設定に従う)</klr.xscf.RemainderFaction>
-	<klr.xscf.RemainderFactionAndMemes>残り (派閥・ミームの設定に従う)</klr.xscf.RemainderFactionAndMemes>
-	<klr.xscf.RemainderMemes>残り (ミームの設定に従う)</klr.xscf.RemainderMemes>
+	<klr.xscf.RemainderFaction>指定なし (派閥準拠)</klr.xscf.RemainderFaction>
+	<klr.xscf.RemainderFactionAndMemes>指定なし (派閥・ミーム準拠)</klr.xscf.RemainderFactionAndMemes>
+	<klr.xscf.RemainderMemes>指定なし (ミーム準拠)</klr.xscf.RemainderMemes>
 	<klr.xscf.RemainderTooltip>この欄で指定していない割合です.ベースライナーになるという意味ではありません.上位の設定がそのまま使われ,どこでも指定されていない分だけがベースライナーになります.</klr.xscf.RemainderTooltip>
 	<klr.xscf.ModeAbsolute>割合</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>重み</klr.xscf.ModeWeight>
