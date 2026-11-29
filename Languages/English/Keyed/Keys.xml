@@ -42,6 +42,6 @@
 	<klr.xscf.SortCreated>Created</klr.xscf.SortCreated>
 	<klr.xscf.SortModified>Modified</klr.xscf.SortModified>
 	<klr.xscf.SortType>Type</klr.xscf.SortType>
-	<klr.xscf.Germline>Germline</klr.xscf.Germline>
-	<klr.xscf.Xenogerm>Xenogerm</klr.xscf.Xenogerm>
+	<klr.xscf.Germline>Inheritable</klr.xscf.Germline>
+	<klr.xscf.Xenogerm>Not inheritable</klr.xscf.Xenogerm>
 </LanguageData>

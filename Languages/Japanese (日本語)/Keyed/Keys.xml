@@ -42,6 +42,6 @@
 	<klr.xscf.SortCreated>作成日</klr.xscf.SortCreated>
 	<klr.xscf.SortModified>更新日</klr.xscf.SortModified>
 	<klr.xscf.SortType>種類</klr.xscf.SortType>
-	<klr.xscf.Germline>遺伝</klr.xscf.Germline>
-	<klr.xscf.Xenogerm>入植</klr.xscf.Xenogerm>
+	<klr.xscf.Germline>遺伝する</klr.xscf.Germline>
+	<klr.xscf.Xenogerm>遺伝しない</klr.xscf.Xenogerm>
 </LanguageData>
