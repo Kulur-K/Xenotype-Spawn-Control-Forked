@@ -37,4 +37,11 @@
 	<klr.xscf.BaselinerEditHint>Gene edits of Baseliner only apply to human baseliners. Custom xenotypes and other races keep the original genes.</klr.xscf.BaselinerEditHint>
 	<klr.xscf.ModeAbsolute>Percent</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>Weight</klr.xscf.ModeWeight>
+	<klr.xscf.SortBy>Sort:</klr.xscf.SortBy>
+	<klr.xscf.SortName>Name</klr.xscf.SortName>
+	<klr.xscf.SortCreated>Created</klr.xscf.SortCreated>
+	<klr.xscf.SortModified>Modified</klr.xscf.SortModified>
+	<klr.xscf.SortType>Type</klr.xscf.SortType>
+	<klr.xscf.Germline>Germline</klr.xscf.Germline>
+	<klr.xscf.Xenogerm>Xenogerm</klr.xscf.Xenogerm>
 </LanguageData>

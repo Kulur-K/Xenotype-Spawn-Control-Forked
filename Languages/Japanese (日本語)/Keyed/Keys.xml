@@ -37,4 +37,11 @@
 	<klr.xscf.BaselinerEditHint>ベースライナーの遺伝子の編集は、人間のベースライナーにだけ反映されます。自作ゼノタイプや他の種族は元の遺伝子のままです。</klr.xscf.BaselinerEditHint>
 	<klr.xscf.ModeAbsolute>割合</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>重み</klr.xscf.ModeWeight>
+	<klr.xscf.SortBy>並び替え:</klr.xscf.SortBy>
+	<klr.xscf.SortName>名前</klr.xscf.SortName>
+	<klr.xscf.SortCreated>作成日</klr.xscf.SortCreated>
+	<klr.xscf.SortModified>更新日</klr.xscf.SortModified>
+	<klr.xscf.SortType>種類</klr.xscf.SortType>
+	<klr.xscf.Germline>遺伝</klr.xscf.Germline>
+	<klr.xscf.Xenogerm>入植</klr.xscf.Xenogerm>
 </LanguageData>
