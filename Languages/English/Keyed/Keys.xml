@@ -59,4 +59,5 @@ Only the changes are saved and the original data is kept, so ↺ always restores
 	<klr.xscf.Xenogerm>Not inheritable</klr.xscf.Xenogerm>
 	<klr.xscf.ShowInListsTooltip>Show in the faction, meme and pawnkind lists.\nXenotypes with a chance above 0% are always shown.</klr.xscf.ShowInListsTooltip>
 	<klr.xscf.OnlyShownXenotypes>Only show checked xenotypes</klr.xscf.OnlyShownXenotypes>
+	<klr.xscf.Hybrid>hybrid</klr.xscf.Hybrid>
 </LanguageData>
