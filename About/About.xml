@@ -32,7 +32,17 @@
 			<displayName>Biotech</displayName>
 		</li>
 	</modDependencies>
-	<description>Unofficial fork of Xenotype Spawn Control by Bradson and Gordohn, with fixed spawn chances and RimWorld 1.7 support. Do not use together with the original mod.
+	<description>Unofficial fork of Xenotype Spawn Control by Bradson and Gordohn, updated for RimWorld 1.6 and 1.7. The original author is welcome to take any of these changes into the original mod. Do not use together with the original mod. Safe to add or remove mid-save.
 
-Diversify the xenotypes in your world! Xenotype Spawn Control grants full control over spawn rates of xenotypes, including those made by yourself, within factions, pawnkinds and even memes. Additionally it adds options to spawn randomly generated, fully unique xenotypes and hybrids. A neat overview of selfmade xenotypes with quick access to the editor is included too.</description>
+Diversify the xenotypes in your world! Xenotype Spawn Control grants full control over spawn rates of xenotypes, including those made by yourself, within factions, pawnkinds and even memes. Additionally it adds options to spawn randomly generated, fully unique xenotypes and hybrids. A neat overview of selfmade xenotypes with quick access to the editor is included too.
+
+New in FORKED:
+- Accurate spawn chances (custom xenotypes are no longer rolled only after Baseliner was picked)
+- RimWorld 1.7 support
+- Edit the name, genes, inheritability and description of existing xenotypes, Baseliner included. Only the changes are saved, and the original can be restored at any time.
+- Percent or weight per entry, templates for spawn chances
+- Grouped tabs and lists, search, sorting, hiding custom xenotypes from lists
+- Japanese translation
+
+All settings are in Options > Mod settings.</description>
 </ModMetaData>
