@@ -35,6 +35,10 @@
 	<klr.xscf.GroupVanilla>Vanilla</klr.xscf.GroupVanilla>
 	<klr.xscf.GroupCustom>Custom xenotypes</klr.xscf.GroupCustom>
 	<klr.xscf.BaselinerEditHint>Gene edits of Baseliner only apply to human baseliners. Custom xenotypes and other races keep the original genes.</klr.xscf.BaselinerEditHint>
+	<klr.xscf.RemainderFaction>Rest (follows faction)</klr.xscf.RemainderFaction>
+	<klr.xscf.RemainderFactionAndMemes>Rest (follows faction and memes)</klr.xscf.RemainderFactionAndMemes>
+	<klr.xscf.RemainderMemes>Rest (follows memes)</klr.xscf.RemainderMemes>
+	<klr.xscf.RemainderTooltip>The share this entry does not assign. It does not make pawns baseliners. The broader settings decide it instead, and only what nothing assigns becomes baseliner.</klr.xscf.RemainderTooltip>
 	<klr.xscf.ModeAbsolute>Percent</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>Weight</klr.xscf.ModeWeight>
 	<klr.xscf.SortBy>Sort:</klr.xscf.SortBy>

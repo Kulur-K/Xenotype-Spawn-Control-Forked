@@ -12,6 +12,15 @@ namespace XenotypeSpawnControl.GUIExtensions;
 // ReSharper disable once InconsistentNaming
 public static class Listing_StandardExtensions
 {
+	private static string? RemainderLabel(Def? def)
+		=> def switch
+		{
+			MemeDef => Strings.Translated.RemainderFaction,
+			PawnKindDef { useFactionXenotypes: true } => Strings.Translated.RemainderFactionAndMemes,
+			PawnKindDef => Strings.Translated.RemainderMemes,
+			_ => null
+		};
+
 	public static void XenotypeChanceDisplay<T>(this Listing_Standard listing, XenotypeChances<T> xenotypeChancesSet,
 		XenotypeChance xenotypeChance, bool showName) where T : Def
 	{
@@ -30,6 +39,15 @@ public static class Listing_StandardExtensions
 		if (showName)
 			label += $" ({xenotype.Name})";
 
+		// FORKED: in memes and pawn kinds, the baseliner row is only the unassigned rest. Vanilla fills it from the
+		// broader settings, so calling it Baseliner would be misleading.
+		var tooltip = xenotype.Tooltip;
+		if (xenotype.Def == XenotypeDefOf.Baseliner && RemainderLabel(xenotypeChancesSet.Def) is { } remainderLabel)
+		{
+			label = remainderLabel;
+			tooltip = Strings.Translated.RemainderTooltip;
+		}
+
 		var topRect = listing.GetRect(rowHeight);
 		var previousAlignment = Text.Anchor;
 
@@ -45,7 +63,7 @@ public static class Listing_StandardExtensions
 
 		Text.Anchor = TextAnchor.MiddleLeft;
 		Widgets.Label(labelRect, label.Truncate(labelRect.width));
-		if (xenotype.Tooltip is { } tooltip)
+		if (tooltip != null)
 			TooltipHandler.TipRegion(labelRect, tooltip);
 
 		Text.Anchor = TextAnchor.MiddleRight;
