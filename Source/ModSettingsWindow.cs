@@ -58,10 +58,11 @@ public static class ModSettingsWindow
 				XenotypeChanceDatabases.ResetAll, destructive: true));
 		}
 
-		inRect.yMin += 30f;
+		// FORKED: room for the group captions above the tabs
+		inRect.yMin += 30f + TabGroupCaptionHeight;
 
 		Widgets.DrawMenuSection(inRect);
-		TabDrawer.DrawTabs(inRect, _tabList);
+		DrawTabGroups(inRect);
 
 		inRect = inRect.ContractedBy(20f);
 
@@ -93,8 +94,51 @@ public static class ModSettingsWindow
 		{
 			var tab = tabs[i];
 			if (tab.RequirementsMet)
-				_tabList.Add(new(tab, static () => ref _currentTab));
+				(tab is EditorTab or ExistingXenotypesTab ? _editTabList : _chanceTabList)
+					.Add(new(tab, static () => ref _currentTab));
 		}
+	}
+
+	private const float TabGroupCaptionHeight = 20f;
+	private const float TabGroupGap = 24f;
+	private const float TabHeight = 32f;
+
+	/// <summary>FORKED: spawn chance tabs and xenotype editing tabs as two groups, with a gap and a caption each</summary>
+	private static void DrawTabGroups(Rect rect)
+	{
+		var tabCount = _chanceTabList.Count + _editTabList.Count;
+		var tabWidth = Mathf.Min(200f, (rect.width - TabGroupGap) / tabCount);
+
+		var chanceWidth = tabWidth * _chanceTabList.Count;
+		DrawTabGroup(new(rect.x, rect.y, chanceWidth, rect.height), _chanceTabList, tabWidth,
+			Strings.Translated.TabGroupChances);
+
+		var editX = rect.x + chanceWidth + TabGroupGap;
+		DrawTabGroup(new(editX, rect.y, tabWidth * _editTabList.Count, rect.height), _editTabList, tabWidth,
+			Strings.Translated.TabGroupEditing);
+	}
+
+	private static void DrawTabGroup(Rect rect, List<TabRecord> tabs, float tabWidth, string caption)
+	{
+		if (tabs.Count == 0)
+			return;
+
+		TabDrawer.DrawTabs(rect, tabs, tabWidth);
+
+		var captionRect = new Rect(rect.x + 4f, rect.y - TabHeight - TabGroupCaptionHeight, rect.width - 8f,
+			TabGroupCaptionHeight);
+		var font = Text.Font;
+		var anchor = Text.Anchor;
+		var color = GUI.color;
+		Text.Font = GameFont.Tiny;
+		Text.Anchor = TextAnchor.LowerLeft;
+		GUI.color = XenotypeGroups.HeaderColor;
+		Widgets.Label(new(captionRect.x, captionRect.y, captionRect.width, captionRect.height - 3f), caption);
+		GUI.color = XenotypeGroups.LineColor;
+		Widgets.DrawLineHorizontal(captionRect.x, captionRect.yMax - 2f, captionRect.width);
+		GUI.color = color;
+		Text.Anchor = anchor;
+		Text.Font = font;
 	}
 
 	public abstract class Tab
@@ -886,7 +930,8 @@ public static class ModSettingsWindow
 	}
 
 	private static Tab _currentTab = Tabs.First();
-	private static readonly List<TabRecord> _tabList = [];
+	private static readonly List<TabRecord> _chanceTabList = [];
+	private static readonly List<TabRecord> _editTabList = [];
 
 	public class TabRecord : Verse.TabRecord
 	{

@@ -63,6 +63,8 @@ public static class Strings
 			GroupVanilla = "klr.xscf.GroupVanilla",
 			GroupCustom = "klr.xscf.GroupCustom",
 			BaselinerEditHint = "klr.xscf.BaselinerEditHint",
+			TabGroupChances = "klr.xscf.TabGroupChances",
+			TabGroupEditing = "klr.xscf.TabGroupEditing",
 			RemainderFaction = "klr.xscf.RemainderFaction",
 			RemainderFactionAndMemes = "klr.xscf.RemainderFactionAndMemes",
 			RemainderMemes = "klr.xscf.RemainderMemes",

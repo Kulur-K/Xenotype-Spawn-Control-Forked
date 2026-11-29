@@ -10,8 +10,8 @@ public static class XenotypeGroups
 {
 	private const int TOP = 0, VANILLA = 1, MOD = 2, CUSTOM = 3;
 
-	private static readonly Color _headerColor = new(0.85f, 0.85f, 0.55f);
-	private static readonly Color _lineColor = new(1f, 1f, 1f, 0.3f);
+	public static readonly Color HeaderColor = new(0.85f, 0.85f, 0.55f);
+	public static readonly Color LineColor = new(1f, 1f, 1f, 0.3f);
 
 	private static (int Order, string? ModName) GroupOf(ModifiableXenotype xenotype)
 		=> xenotype is ModifiableXenotype.Generated || xenotype.Def == XenotypeDefOf.Baseliner
@@ -51,9 +51,9 @@ public static class XenotypeGroups
 		var rect = listing.GetRect(Text.LineHeight);
 
 		var color = GUI.color;
-		GUI.color = _headerColor;
+		GUI.color = HeaderColor;
 		Widgets.Label(rect, header);
-		GUI.color = _lineColor;
+		GUI.color = LineColor;
 		Widgets.DrawLineHorizontal(rect.x, rect.yMax, rect.width);
 		GUI.color = color;
 
