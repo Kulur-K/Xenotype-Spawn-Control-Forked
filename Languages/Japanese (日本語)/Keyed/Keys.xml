@@ -39,7 +39,6 @@
 	<klr.xscf.BaselinerEditHint>ベースライナーの遺伝子の編集は,人間のベースライナーにだけ反映されます.自作ゼノタイプや他の種族は元の遺伝子のままです.</klr.xscf.BaselinerEditHint>
 	<klr.xscf.TabGroupChances>出現確率</klr.xscf.TabGroupChances>
 	<klr.xscf.TabGroupEditing>ゼノタイプ編集</klr.xscf.TabGroupEditing>
-	<klr.xscf.Apply>適用</klr.xscf.Apply>
 	<klr.xscf.RemainderFaction>指定なし (派閥準拠)</klr.xscf.RemainderFaction>
 	<klr.xscf.RemainderFactionAndMemes>指定なし (派閥・ミーム準拠)</klr.xscf.RemainderFactionAndMemes>
 	<klr.xscf.RemainderMemes>指定なし (ミーム準拠)</klr.xscf.RemainderMemes>
