@@ -841,8 +841,10 @@ public static class ModSettingsWindow
 		{
 			const float rowHeight = 32f;
 
+			Text.Font = GameFont.Tiny;
 			var hintHeight = Text.CalcHeight(Strings.Translated.ExistingXenotypesHint, inRect.width);
 			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, hintHeight), Strings.Translated.ExistingXenotypesHint);
+			Text.Font = GameFont.Small;
 			inRect.yMin += hintHeight + 6f;
 
 			var searchLabelWidth = Text.CalcSize(Strings.Translated.Search).x + 8f;

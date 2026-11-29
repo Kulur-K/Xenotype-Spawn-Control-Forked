@@ -21,7 +21,7 @@
 	<bs.xsc.IndividualAbsoluteModeToggleTooltip>割合: 入力した%がそのまま出現率になります.\n重み: 割合指定で使われなかった残りの%を,重み指定のゼノタイプ同士で重みの比に分けます.\nクリックで切り替え.</bs.xsc.IndividualAbsoluteModeToggleTooltip>
 	<!-- FORKED -->
 	<klr.xscf.ExistingXenotypes>既存ゼノタイプ</klr.xscf.ExistingXenotypes>
-	<klr.xscf.ExistingXenotypesHint>バニラやMODのゼノタイプの遺伝子,名前,遺伝するかどうか,解説文を書き換えられます.
+	<klr.xscf.ExistingXenotypesHint>バニラやMODのゼノタイプの名前,遺伝子,解説文を書き換えられます.
 編集は全セーブ共通で,これから生成されるポーンにだけ反映されます.すでにいるポーンは変わりません.
 元のデータはそのままで変更点だけを保存しているので,↺ボタンでいつでも元に戻せます.このMODを外した場合も元に戻ります.</klr.xscf.ExistingXenotypesHint>
 	<klr.xscf.Genes>遺伝子</klr.xscf.Genes>
