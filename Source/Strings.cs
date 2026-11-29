@@ -71,7 +71,9 @@ public static class Strings
 			SortModified = "klr.xscf.SortModified",
 			SortType = "klr.xscf.SortType",
 			Germline = "klr.xscf.Germline",
-			Xenogerm = "klr.xscf.Xenogerm";
+			Xenogerm = "klr.xscf.Xenogerm",
+			ShowInListsTooltip = "klr.xscf.ShowInListsTooltip",
+			OnlyShownXenotypes = "klr.xscf.OnlyShownXenotypes";
 
 #pragma warning disable CS8618
 		static Translated() => TranslateAllFields(typeof(Translated));

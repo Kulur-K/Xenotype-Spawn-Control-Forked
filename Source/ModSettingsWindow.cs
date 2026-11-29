@@ -238,7 +238,12 @@ public static class ModSettingsWindow
 				InactiveLabel(listing, unloadedXenotypeKeyValuePair);
 			}
 
+			// FORKED: custom xenotypes hidden in the custom xenotype tab are left out, unless they have a chance
 			var allowedXenotypes = xenotypeChances.AllAllowedXenotypeChances
+				.Where(static xenotypeChance => xenotypeChance.RawValue > 0
+					|| xenotypeChance.Xenotype is not { CustomXenotype: not null } custom
+					|| custom is ModifiableXenotype.Generated
+					|| !CustomXenotypeVisibility.IsHidden(custom.Name))
 				.Select(static xenotypeChance => (xenotypeChance.Xenotype, xenotypeChance)).ToList();
 
 			// FORKED: sort into groups: generated and baseliner first, then vanilla, each mod, and custom xenotypes
@@ -470,6 +475,7 @@ public static class ModSettingsWindow
 		private enum SortMode { Name, Created, Modified, Type }
 
 		private SortMode _sortMode = SortMode.Name;
+		private bool _onlyShown;
 		private bool _sortDescending;
 
 		private readonly Dictionary<string, (DateTime Created, DateTime Modified, string? Version)> _fileTimes = new();
@@ -646,6 +652,10 @@ public static class ModSettingsWindow
 
 			inRect.yMin += 40f;
 
+			var onlyShownRect = new Rect(inRect.x, inRect.y, Math.Min(320f, inRect.width), 24f);
+			Widgets.CheckboxLabeled(onlyShownRect, Strings.Translated.OnlyShownXenotypes, ref _onlyShown, placeCheckboxNearText: true);
+			inRect.yMin += 30f;
+
 			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
 
 			var buttonWidth = Math.Max(80f, Text.CalcSize(Strings.Translated.Edit).x + 24f);
@@ -664,9 +674,26 @@ public static class ModSettingsWindow
 
 			foreach (var customXenotype in customXenotypes)
 			{
-				var rowRect = Listing.GetRect(rowHeight);
-				if (Mouse.IsOver(rowRect))
-					Widgets.DrawHighlight(rowRect);
+				var hidden = CustomXenotypeVisibility.IsHidden(customXenotype.Key);
+				if (hidden && _onlyShown)
+					continue;
+
+				var fullRowRect = Listing.GetRect(rowHeight);
+				if (Mouse.IsOver(fullRowRect))
+					Widgets.DrawHighlight(fullRowRect);
+
+				// visibility checkbox: unchecked xenotypes are left out of the faction, meme and pawnkind lists
+				var checkboxRect = new Rect(fullRowRect.x + 2f, fullRowRect.center.y - 12f, 24f, 24f);
+				var shown = !hidden;
+				Widgets.Checkbox(checkboxRect.position, ref shown);
+				TooltipHandler.TipRegion(checkboxRect, Strings.Translated.ShowInListsTooltip);
+				if (shown == hidden)
+					CustomXenotypeVisibility.SetHidden(customXenotype.Key, !shown);
+
+				var rowRect = fullRowRect with { xMin = checkboxRect.xMax + 6f };
+				var rowColor = GUI.color;
+				if (hidden)
+					GUI.color = rowColor with { a = rowColor.a * 0.5f };
 
 				var custom = customXenotype.Value.CustomXenotype;
 				if (custom?.IconDef?.Icon is { } icon)
@@ -726,6 +753,8 @@ public static class ModSettingsWindow
 				TooltipHandler.TipRegion(deleteRect, "Delete".Translate());
 				if (Widgets.ButtonImage(deleteRect.ContractedBy(2f), TexButton.Delete, Color.white, GenUI.SubtleMouseoverColor))
 					OpenDeletionDialog(customXenotype.Value);
+
+				GUI.color = rowColor;
 			}
 		}
 

@@ -11,5 +11,6 @@ public class ModSettings : Verse.ModSettings
 	{
 		XenotypeChanceDatabases.ExposeData();
 		XenotypeDefEditDatabase.ExposeData(); // FORKED
+		CustomXenotypeVisibility.ExposeData(); // FORKED
 	}
 }
