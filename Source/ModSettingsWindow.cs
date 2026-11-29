@@ -46,8 +46,9 @@ public static class ModSettingsWindow
 		if (Event.current.type == EventType.Layout)
 			return;
 		
+		// FORKED: reset all only resets spawn chances, so it is only shown on the chance tabs
 		var windowRect = Find.WindowStack.currentlyDrawnWindow.windowRect;
-		if (Widgets.ButtonText(
+		if (_currentTab is not (EditorTab or ExistingXenotypesTab) && Widgets.ButtonText(
 			new(windowRect.width - Window.CloseButSize.x - (Window.StandardMargin * 2f),
 				windowRect.height - Window.FooterRowHeight - Window.StandardMargin, Window.CloseButSize.x,
 				Window.CloseButSize.y),
@@ -796,8 +797,9 @@ public static class ModSettingsWindow
 		{
 			const float rowHeight = 32f;
 
-			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 24f), Strings.Translated.ExistingXenotypesHint);
-			inRect.yMin += 28f;
+			var hintHeight = Text.CalcHeight(Strings.Translated.ExistingXenotypesHint, inRect.width);
+			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, hintHeight), Strings.Translated.ExistingXenotypesHint);
+			inRect.yMin += hintHeight + 6f;
 
 			var searchLabelWidth = Text.CalcSize(Strings.Translated.Search).x + 8f;
 			Widgets.Label(new Rect(inRect.x, inRect.y + 4f, searchLabelWidth, 24f), Strings.Translated.Search);

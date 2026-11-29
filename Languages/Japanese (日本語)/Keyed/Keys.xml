@@ -10,7 +10,7 @@
 	<bs.xsc.INACTIVE>無効</bs.xsc.INACTIVE>
 	<bs.xsc.Edit>編集</bs.xsc.Edit>
 	<bs.xsc.Apply>適用</bs.xsc.Apply>
-	<bs.xsc.ConfirmResetXenotypeSpawnControl>Xenotype Spawn Control の設定をすべてリセットしますか?</bs.xsc.ConfirmResetXenotypeSpawnControl>
+	<bs.xsc.ConfirmResetXenotypeSpawnControl>出現確率の設定をすべてリセットしますか?既存ゼノタイプの編集と自作ゼノタイプは変わりません.</bs.xsc.ConfirmResetXenotypeSpawnControl>
 	<bs.xsc.Templates>テンプレート</bs.xsc.Templates>
 	<bs.xsc.NoTemplateHint>テンプレートなし</bs.xsc.NoTemplateHint>
 	<bs.xsc.AllowArchiteXenotypes>アルカイト遺伝子を持つゼノタイプを許可</bs.xsc.AllowArchiteXenotypes>
@@ -21,7 +21,9 @@
 	<bs.xsc.IndividualAbsoluteModeToggleTooltip>割合: 入力した%がそのまま出現率になります.\n重み: 割合指定で使われなかった残りの%を,重み指定のゼノタイプ同士で重みの比に分けます.\nクリックで切り替え.</bs.xsc.IndividualAbsoluteModeToggleTooltip>
 	<!-- FORKED -->
 	<klr.xscf.ExistingXenotypes>既存ゼノタイプ</klr.xscf.ExistingXenotypes>
-	<klr.xscf.ExistingXenotypesHint>編集は全セーブ共通で,これから生成されるポーンにだけ反映されます.すでにいるポーンは変わりません.</klr.xscf.ExistingXenotypesHint>
+	<klr.xscf.ExistingXenotypesHint>バニラやMODのゼノタイプの遺伝子,名前,遺伝するかどうか,解説文を書き換えられます.
+編集は全セーブ共通で,これから生成されるポーンにだけ反映されます.すでにいるポーンは変わりません.
+元のデータはそのままで変更点だけを保存しているので,↺ボタンでいつでも元に戻せます.このMODを外した場合も元に戻ります.</klr.xscf.ExistingXenotypesHint>
 	<klr.xscf.Genes>遺伝子</klr.xscf.Genes>
 	<klr.xscf.Description>解説文</klr.xscf.Description>
 	<klr.xscf.Edited>編集済み</klr.xscf.Edited>

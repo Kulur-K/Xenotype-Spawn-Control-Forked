@@ -10,7 +10,7 @@
 	<bs.xsc.INACTIVE>INACTIVE</bs.xsc.INACTIVE>
 	<bs.xsc.Edit>Edit</bs.xsc.Edit>
 	<bs.xsc.Apply>Apply</bs.xsc.Apply>
-	<bs.xsc.ConfirmResetXenotypeSpawnControl>Really reset all Xenotype Spawn Control settings?</bs.xsc.ConfirmResetXenotypeSpawnControl>
+	<bs.xsc.ConfirmResetXenotypeSpawnControl>Really reset all spawn chance settings? Edits of existing xenotypes and custom xenotypes are not changed.</bs.xsc.ConfirmResetXenotypeSpawnControl>
 	<bs.xsc.Templates>Templates</bs.xsc.Templates>
 	<bs.xsc.NoTemplateHint>No Templates</bs.xsc.NoTemplateHint>
 	<bs.xsc.AllowArchiteXenotypes>Allow Archite Xenotypes</bs.xsc.AllowArchiteXenotypes>
@@ -21,7 +21,9 @@
 	<bs.xsc.IndividualAbsoluteModeToggleTooltip>Percent: the entered value is the spawn chance.\nWeight: the chance left over by percent entries is shared among weighted xenotypes by their weights.\nClick to switch.</bs.xsc.IndividualAbsoluteModeToggleTooltip>
 	<!-- FORKED -->
 	<klr.xscf.ExistingXenotypes>Existing xenotypes</klr.xscf.ExistingXenotypes>
-	<klr.xscf.ExistingXenotypesHint>Edits apply to all saves and only to pawns generated from now on. Existing pawns are not changed.</klr.xscf.ExistingXenotypesHint>
+	<klr.xscf.ExistingXenotypesHint>Change the genes, name, inheritance and description of vanilla and mod xenotypes.
+Edits apply to all saves and only to pawns generated from now on. Existing pawns are not changed.
+Only the changes are saved and the original data is kept, so ↺ always restores the original. Removing this mod restores it as well.</klr.xscf.ExistingXenotypesHint>
 	<klr.xscf.Genes>Genes</klr.xscf.Genes>
 	<klr.xscf.Description>Description</klr.xscf.Description>
 	<klr.xscf.Edited>edited</klr.xscf.Edited>
