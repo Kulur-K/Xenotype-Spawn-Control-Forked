@@ -37,4 +37,13 @@
 	<klr.xscf.BaselinerEditHint>Gene edits of Baseliner only apply to human baseliners. Custom xenotypes and other races keep the original genes.</klr.xscf.BaselinerEditHint>
 	<klr.xscf.ModeAbsolute>Percent</klr.xscf.ModeAbsolute>
 	<klr.xscf.ModeWeight>Weight</klr.xscf.ModeWeight>
+	<klr.xscf.SortBy>Sort:</klr.xscf.SortBy>
+	<klr.xscf.SortName>Name</klr.xscf.SortName>
+	<klr.xscf.SortCreated>Created</klr.xscf.SortCreated>
+	<klr.xscf.SortModified>Modified</klr.xscf.SortModified>
+	<klr.xscf.SortType>Type</klr.xscf.SortType>
+	<klr.xscf.Germline>Inheritable</klr.xscf.Germline>
+	<klr.xscf.Xenogerm>Not inheritable</klr.xscf.Xenogerm>
+	<klr.xscf.ShowInListsTooltip>Show in the faction, meme and pawnkind lists.\nUncheck drafts and old versions to hide them there. Xenotypes with a chance above 0% are always shown.</klr.xscf.ShowInListsTooltip>
+	<klr.xscf.OnlyShownXenotypes>Only show checked xenotypes</klr.xscf.OnlyShownXenotypes>
 </LanguageData>

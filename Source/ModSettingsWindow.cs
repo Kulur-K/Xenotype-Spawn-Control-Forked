@@ -3,6 +3,8 @@
 // If a copy of the license was not distributed with this file,
 // You can obtain one at https://opensource.org/licenses/MIT/.
 
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using XenotypeSpawnControl.GUIExtensions;
 // ReSharper disable StringCompareToIsCultureSpecific
@@ -236,7 +238,12 @@ public static class ModSettingsWindow
 				InactiveLabel(listing, unloadedXenotypeKeyValuePair);
 			}
 
+			// FORKED: custom xenotypes hidden in the custom xenotype tab are left out, unless they have a chance
 			var allowedXenotypes = xenotypeChances.AllAllowedXenotypeChances
+				.Where(static xenotypeChance => xenotypeChance.RawValue > 0
+					|| xenotypeChance.Xenotype is not { CustomXenotype: not null } custom
+					|| custom is ModifiableXenotype.Generated
+					|| !CustomXenotypeVisibility.IsHidden(custom.Name))
 				.Select(static xenotypeChance => (xenotypeChance.Xenotype, xenotypeChance)).ToList();
 
 			// FORKED: sort into groups: generated and baseliner first, then vanilla, each mod, and custom xenotypes
@@ -465,32 +472,290 @@ public static class ModSettingsWindow
 		private ScrollViewStatus _scrollViewStatus = new();
 		public Listing_Standard Listing { get; } = new() { verticalSpacing = 4f };
 
-		public override void DoWindowContents(Rect inRect)
+		private enum SortMode { Name, Created, Modified, Type }
+
+		private SortMode _sortMode = SortMode.Name;
+		private bool _onlyShown;
+		private bool _sortDescending;
+
+		private readonly Dictionary<string, (DateTime Created, DateTime Modified, string? Version)> _fileTimes = new();
+		private float _fileTimesReadAt = -999f;
+
+		private static readonly Color _dimTextColor = new(0.7f, 0.7f, 0.7f);
+
+		private static readonly CompareInfo? _japaneseCompare = GetJapaneseCompare();
+
+		private static CompareInfo? GetJapaneseCompare()
 		{
-			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
-
-			foreach (var customXenotype in ModifiableXenotypeDatabase.CustomXenotypes)
+			try
 			{
-				if (customXenotype.Value is ModifiableXenotype.Generated)
-					continue;
+				return CultureInfo.GetCultureInfo("ja-JP").CompareInfo;
+			}
+			catch
+			{
+				return null;
+			}
+		}
 
-				var rect = Listing.GetRect(
-					Math.Max(Text.CalcHeight(customXenotype.Key, Listing.ColumnWidth * 0.5f), 30f)
-					+ Listing.verticalSpacing);
-				
-				Listing.curY -= rect.height;
-				if (Widgets.CloseButtonFor(rect))
-					OpenDeletionDialog(customXenotype.Value);
-
-				Listing.columnWidthInt -= Widgets.CloseButtonSize + (Widgets.CloseButtonMargin * 2f);
-				if (Listing.ButtonTextLabeled(customXenotype.Key.CapitalizeFirst(), Strings.Translated.Edit))
-					Find.WindowStack.Add((Dialog_CreateXenotype?)CreateXenotypeDialogFor(customXenotype));
-				
-				Listing.columnWidthInt += Widgets.CloseButtonSize + (Widgets.CloseButtonMargin * 2f);
+		/// <summary>Kana-aware order (hiragana and katakana sorted together) when the runtime supports it</summary>
+		private static int CompareNames(string a, string b)
+		{
+			if (_japaneseCompare != null)
+			{
+				try
+				{
+					return _japaneseCompare.Compare(a, b,
+						CompareOptions.IgnoreCase | CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth);
+				}
+				catch
+				{
+					// fall through
+				}
 			}
 
-			if (Listing.ButtonTextLabeled(Strings.Translated.MakeYourOwn, "+"))
+			return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+		}
+
+		private (DateTime Created, DateTime Modified, string? Version) FileTimes(string name)
+		{
+			if (Time.realtimeSinceStartup - _fileTimesReadAt > 2f)
+			{
+				_fileTimes.Clear();
+				_fileTimesReadAt = Time.realtimeSinceStartup;
+			}
+
+			if (_fileTimes.TryGetValue(name, out var info))
+				return info;
+
+			info = (DateTime.MinValue, DateTime.MinValue, null);
+			try
+			{
+				var path = GenFilePaths.AbsFilePathForXenotype(GenFile.SanitizedFileName(name));
+				if (File.Exists(path))
+					info = (File.GetCreationTime(path), File.GetLastWriteTime(path), ReadGameVersion(path));
+			}
+			catch
+			{
+				// keep defaults
+			}
+
+			return _fileTimes[name] = info;
+		}
+
+		/// <summary>The game version from the file's meta header, like "1.7.5021"</summary>
+		private static string? ReadGameVersion(string path)
+		{
+			try
+			{
+				using var reader = System.Xml.XmlReader.Create(path);
+				if (!reader.ReadToFollowing("gameVersion"))
+					return null;
+
+				var version = reader.ReadElementContentAsString().Trim();
+				var spaceIndex = version.IndexOf(' ');
+				return spaceIndex > 0 ? version[..spaceIndex] : version;
+			}
+			catch
+			{
+				return null;
+			}
+		}
+
+		private static readonly Color _otherVersionColor = new(1f, 0.92f, 0.3f);
+
+		/// <summary>Same idea as the vanilla file list: other major.minor versions are highlighted</summary>
+		private static bool IsCurrentMinorVersion(string version)
+			=> version.StartsWith(VersionControl.CurrentMajor + "." + VersionControl.CurrentMinor + ".",
+				StringComparison.Ordinal);
+
+		private static string FormatDate(DateTime date)
+			=> date == DateTime.MinValue ? "-" : date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+		private void DrawSortButtons(Rect rect)
+		{
+			var label = Strings.Translated.SortBy;
+			var labelWidth = Text.CalcSize(label).x + 8f;
+
+			var anchor = Text.Anchor;
+			Text.Anchor = TextAnchor.MiddleRight;
+			var modes = new[]
+			{
+				(SortMode.Name, Strings.Translated.SortName),
+				(SortMode.Created, Strings.Translated.SortCreated),
+				(SortMode.Modified, Strings.Translated.SortModified),
+				(SortMode.Type, Strings.Translated.SortType)
+			};
+
+			const float buttonWidth = 90f;
+			var x = rect.xMax - ((buttonWidth + 4f) * modes.Length);
+			Widgets.Label(new(x - labelWidth, rect.y, labelWidth, rect.height), label);
+			Text.Anchor = anchor;
+
+			foreach (var (mode, modeLabel) in modes)
+			{
+				var buttonRect = new Rect(x, rect.y, buttonWidth, rect.height);
+				var selected = _sortMode == mode;
+				var text = selected ? $"{modeLabel} {(_sortDescending ? "▼" : "▲")}" : modeLabel;
+
+				if (selected)
+					Widgets.DrawHighlightSelected(buttonRect);
+
+				if (Widgets.ButtonText(buttonRect, text))
+				{
+					if (selected)
+					{
+						_sortDescending = !_sortDescending;
+					}
+					else
+					{
+						_sortMode = mode;
+						// newest first is the more useful default for dates
+						_sortDescending = mode is SortMode.Created or SortMode.Modified;
+					}
+				}
+
+				x += buttonWidth + 4f;
+			}
+		}
+
+		private int CompareXenotypes(KeyValuePair<string, ModifiableXenotype> a, KeyValuePair<string, ModifiableXenotype> b)
+		{
+			var result = _sortMode switch
+			{
+				SortMode.Created => FileTimes(a.Key).Created.CompareTo(FileTimes(b.Key).Created),
+				SortMode.Modified => FileTimes(a.Key).Modified.CompareTo(FileTimes(b.Key).Modified),
+				SortMode.Type => (b.Value.CustomXenotype?.inheritable ?? false).CompareTo(
+					a.Value.CustomXenotype?.inheritable ?? false),
+				_ => 0
+			};
+
+			if (result == 0)
+				result = CompareNames(a.Key, b.Key);
+
+			return _sortDescending ? -result : result;
+		}
+
+		/// <summary>FORKED: same row layout as the existing xenotypes tab, with type, creation date and sorting</summary>
+		public override void DoWindowContents(Rect inRect)
+		{
+			var previousFont = Text.Font;
+			Text.Font = GameFont.Tiny;
+			// room for two lines of small text (date and version), at least as tall as the existing xenotypes rows
+			var rowHeight = Math.Max(32f, (Text.LineHeight * 2f) + 4f);
+			Text.Font = previousFont;
+
+			var makeButtonWidth = Math.Max(160f, Text.CalcSize(Strings.Translated.MakeYourOwn).x + 40f);
+			if (Widgets.ButtonText(new(inRect.x, inRect.y, makeButtonWidth, 30f), "+ " + Strings.Translated.MakeYourOwn))
 				Find.WindowStack.Add(new Dialog_CreateXenotype(HarmonyPatches.StartingPawnUtility.MAGIC_NUMBER, null));
+
+			DrawSortButtons(new(inRect.x + makeButtonWidth + 10f, inRect.y, inRect.width - makeButtonWidth - 30f, 30f));
+
+			inRect.yMin += 40f;
+
+			var onlyShownRect = new Rect(inRect.x, inRect.y, Math.Min(320f, inRect.width), 24f);
+			Widgets.CheckboxLabeled(onlyShownRect, Strings.Translated.OnlyShownXenotypes, ref _onlyShown, placeCheckboxNearText: true);
+			inRect.yMin += 30f;
+
+			using var listingScope = new ScrollableListingScope(inRect, _scrollViewStatus, Listing);
+
+			var buttonWidth = Math.Max(80f, Text.CalcSize(Strings.Translated.Edit).x + 24f);
+			var deleteSize = Math.Min(rowHeight - 4f, 28f);
+			var font = Text.Font;
+			Text.Font = GameFont.Tiny;
+			var dateWidth = Text.CalcSize("0000-00-00 00:00").x + 12f;
+			Text.Font = font;
+			var typeWidth = Math.Max(Text.CalcSize(Strings.Translated.Germline).x,
+				Text.CalcSize(Strings.Translated.Xenogerm).x) + 12f;
+
+			var customXenotypes = ModifiableXenotypeDatabase.CustomXenotypes
+				.Where(static pair => pair.Value is not ModifiableXenotype.Generated)
+				.ToList();
+			customXenotypes.Sort(CompareXenotypes);
+
+			foreach (var customXenotype in customXenotypes)
+			{
+				var hidden = CustomXenotypeVisibility.IsHidden(customXenotype.Key);
+				if (hidden && _onlyShown)
+					continue;
+
+				var fullRowRect = Listing.GetRect(rowHeight);
+				if (Mouse.IsOver(fullRowRect))
+					Widgets.DrawHighlight(fullRowRect);
+
+				// visibility checkbox: unchecked xenotypes are left out of the faction, meme and pawnkind lists
+				var checkboxRect = new Rect(fullRowRect.x + 2f, fullRowRect.center.y - 12f, 24f, 24f);
+				var shown = !hidden;
+				Widgets.Checkbox(checkboxRect.position, ref shown);
+				TooltipHandler.TipRegion(checkboxRect, Strings.Translated.ShowInListsTooltip);
+				if (shown == hidden)
+					CustomXenotypeVisibility.SetHidden(customXenotype.Key, !shown);
+
+				var rowRect = fullRowRect with { xMin = checkboxRect.xMax + 6f };
+				var rowColor = GUI.color;
+				if (hidden)
+					GUI.color = rowColor with { a = rowColor.a * 0.5f };
+
+				var custom = customXenotype.Value.CustomXenotype;
+				if (custom?.IconDef?.Icon is { } icon)
+				{
+					var color = GUI.color;
+					GUI.color = XenotypeDef.IconColor;
+					GUI.DrawTexture(new(rowRect.x, rowRect.y + 1f, rowHeight - 2f, rowHeight - 2f), icon);
+					GUI.color = color;
+				}
+
+				var deleteRect = new Rect(rowRect.xMax - deleteSize - 4f, rowRect.center.y - (deleteSize / 2f), deleteSize,
+					deleteSize);
+				var editRect = new Rect(deleteRect.x - 8f - buttonWidth, rowRect.center.y - 14f, buttonWidth, 28f);
+				var dateRect = new Rect(editRect.x - 8f - dateWidth, rowRect.y, dateWidth, rowHeight);
+				var typeRect = new Rect(dateRect.x - typeWidth, rowRect.y, typeWidth, rowHeight);
+				var labelRect = new Rect(rowRect.x + rowHeight + 6f, rowRect.y,
+					typeRect.x - 6f - (rowRect.x + rowHeight + 6f), rowHeight);
+
+				var times = FileTimes(customXenotype.Key);
+				var shownDate = _sortMode == SortMode.Modified ? times.Modified : times.Created;
+
+				var anchor = Text.Anchor;
+				var textColor = GUI.color;
+				Text.Anchor = TextAnchor.MiddleLeft;
+				Widgets.Label(labelRect, customXenotype.Key.CapitalizeFirst().Truncate(labelRect.width));
+
+				GUI.color = _dimTextColor;
+				Widgets.Label(typeRect, custom?.inheritable ?? false
+					? Strings.Translated.Germline
+					: Strings.Translated.Xenogerm);
+
+				// date and version in small text, like the vanilla save and load list
+				GUI.color = textColor;
+				Text.Anchor = anchor;
+				Text.Font = GameFont.Tiny;
+				var lineHeight = Text.LineHeight;
+				var dateTop = rowRect.y + ((rowHeight - (lineHeight * 2f)) / 2f);
+
+				GUI.color = _dimTextColor;
+				Widgets.Label(new(dateRect.x, dateTop, dateRect.width, lineHeight), FormatDate(shownDate));
+
+				if (times.Version is { } version)
+				{
+					GUI.color = IsCurrentMinorVersion(version) ? _dimTextColor : _otherVersionColor;
+					Widgets.Label(new(dateRect.x, dateTop + lineHeight, dateRect.width, lineHeight), version);
+				}
+
+				GUI.color = textColor;
+				Text.Font = font;
+
+				TooltipHandler.TipRegion(dateRect, $"{Strings.Translated.SortCreated}: {FormatDate(times.Created)}\n{
+					Strings.Translated.SortModified}: {FormatDate(times.Modified)}");
+
+				if (Widgets.ButtonText(editRect, Strings.Translated.Edit))
+					Find.WindowStack.Add((Dialog_CreateXenotype?)CreateXenotypeDialogFor(customXenotype));
+
+				TooltipHandler.TipRegion(deleteRect, "Delete".Translate());
+				if (Widgets.ButtonImage(deleteRect.ContractedBy(2f), TexButton.Delete, Color.white, GenUI.SubtleMouseoverColor))
+					OpenDeletionDialog(customXenotype.Value);
+
+				GUI.color = rowColor;
+			}
 		}
 
 		public static void OpenDeletionDialog(ModifiableXenotype xenotype)
@@ -530,7 +795,6 @@ public static class ModSettingsWindow
 		public override void DoWindowContents(Rect inRect)
 		{
 			const float rowHeight = 32f;
-			const float buttonWidth = 110f;
 
 			Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width, 24f), Strings.Translated.ExistingXenotypesHint);
 			inRect.yMin += 28f;
@@ -575,9 +839,16 @@ public static class ModSettingsWindow
 				GUI.DrawTexture(new(rowRect.x, rowRect.y + 1f, rowHeight - 2f, rowHeight - 2f), def.Icon);
 				GUI.color = color;
 
-				var buttonCount = edited ? 3 : 2;
+				// FORKED: fixed columns sized to the translated labels; the reset column stays empty for unedited rows
+				var buttonWidth = Math.Max(80f, Math.Max(Text.CalcSize(Strings.Translated.Genes).x,
+					Text.CalcSize(Strings.Translated.Description).x) + 24f);
+				const float resetSize = rowHeight - 4f;
+				var resetRect = new Rect(rowRect.xMax - resetSize - 4f, rowRect.y + 2f, resetSize, resetSize);
+				var descriptionRect = new Rect(resetRect.x - 8f - buttonWidth, rowRect.y + 2f, buttonWidth, rowHeight - 4f);
+				var genesButtonRect = descriptionRect with { x = descriptionRect.x - 4f - buttonWidth };
+
 				var labelRect = new Rect(rowRect.x + rowHeight + 6f, rowRect.y,
-					rowRect.width - rowHeight - 6f - ((buttonWidth + 4f) * 3), rowHeight);
+					genesButtonRect.x - 6f - (rowRect.x + rowHeight + 6f), rowHeight);
 
 				var label = $"{def.LabelCap} ({def.defName})";
 				if (edited)
@@ -589,27 +860,20 @@ public static class ModSettingsWindow
 				Text.Anchor = anchor;
 				TooltipHandler.TipRegion(labelRect, $"{def.LabelCap}\n{def.modContentPack?.Name ?? ""}\n\n{def.description}");
 
-				var buttonX = rowRect.xMax - ((buttonWidth + 4f) * buttonCount);
-				var genesButtonRect = new Rect(buttonX, rowRect.y + 2f, buttonWidth, rowHeight - 4f);
 				if (def == XenotypeDefOf.Baseliner)
 					TooltipHandler.TipRegion(genesButtonRect, Strings.Translated.BaselinerEditHint);
 
 				if (Widgets.ButtonText(genesButtonRect, Strings.Translated.Genes))
 					Find.WindowStack.Add(new Dialog_EditXenotypeDef(def));
 
-				buttonX += buttonWidth + 4f;
-				if (Widgets.ButtonText(new(buttonX, rowRect.y + 2f, buttonWidth, rowHeight - 4f),
-					Strings.Translated.Description))
-				{
+				if (Widgets.ButtonText(descriptionRect, Strings.Translated.Description))
 					Find.WindowStack.Add(new Dialog_EditXenotypeDescription(def));
-				}
 
 				if (!edited)
 					continue;
 
-				buttonX += buttonWidth + 4f;
-				if (Widgets.ButtonText(new(buttonX, rowRect.y + 2f, buttonWidth, rowHeight - 4f),
-					Strings.Translated.ResetEdit))
+				TooltipHandler.TipRegion(resetRect, Strings.Translated.ResetEdit);
+				if (Widgets.ButtonText(resetRect, "↺"))
 				{
 					Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
 						Strings.Translated.ConfirmResetEdit + "\n\n" + def.LabelCap,

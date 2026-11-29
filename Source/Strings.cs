@@ -64,7 +64,16 @@ public static class Strings
 			GroupCustom = "klr.xscf.GroupCustom",
 			BaselinerEditHint = "klr.xscf.BaselinerEditHint",
 			ModeAbsolute = "klr.xscf.ModeAbsolute",
-			ModeWeight = "klr.xscf.ModeWeight";
+			ModeWeight = "klr.xscf.ModeWeight",
+			SortBy = "klr.xscf.SortBy",
+			SortName = "klr.xscf.SortName",
+			SortCreated = "klr.xscf.SortCreated",
+			SortModified = "klr.xscf.SortModified",
+			SortType = "klr.xscf.SortType",
+			Germline = "klr.xscf.Germline",
+			Xenogerm = "klr.xscf.Xenogerm",
+			ShowInListsTooltip = "klr.xscf.ShowInListsTooltip",
+			OnlyShownXenotypes = "klr.xscf.OnlyShownXenotypes";
 
 #pragma warning disable CS8618
 		static Translated() => TranslateAllFields(typeof(Translated));
