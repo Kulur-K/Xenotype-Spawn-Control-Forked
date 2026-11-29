@@ -31,13 +31,13 @@ public static class ModSettingsWindow
 			Title = Strings.Translated.PawnKinds,
 			Defs = DefDatabase<PawnKindDef>.AllDefsListForReading.Where(static p => p.RaceProps is { Humanlike: true })
 		},
-		new EditorTab
-		{
-			Title = Strings.Translated.Editor
-		},
 		new ExistingXenotypesTab
 		{
 			Title = Strings.Translated.ExistingXenotypes
+		},
+		new EditorTab
+		{
+			Title = Strings.Translated.Editor
 		}
 	];
 
